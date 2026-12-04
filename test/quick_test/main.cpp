@@ -1,26 +1,19 @@
+#include "cepo/callable/call_result.hpp"
 #include "cepo/variant.hpp"
+#include "cepo/variant/best_match.hpp"
 #include "cepo/variant/storage.hpp"
 #include <cstdio>
 #include <type_traits>
-#include <vector>
 
-struct ff
+struct ndc
 {
-	void operator()(int){};
-};
-
-struct fff : ff
-{
-	using ff::operator();
-	void operator()(long){};
-};
-
-struct i : fff
-{
-	using fff::operator();
+	ndc() = delete;
 };
 
 auto main() -> int
 {
-	static_assert(std::is_trivially_copyable<cepo::impl::variant_storage<std::vector<int>>>::value, "");
+	using overloads = cepo::impl::variant_overloads<int, bool, char, int>;
+	using result = cepo::call_result<overloads, int>::type;
+
+	static_assert(std::is_same<result, int>::value, "");
 }

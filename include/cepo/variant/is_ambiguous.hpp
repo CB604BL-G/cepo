@@ -1,0 +1,6 @@
+//Copyright (c) 2026 CB604BL
+//CEPO - C++ Eleven Patches Open-source
+#ifndef CEPO_VARIANT_IS_AMBIGUOUS_HPP
+#define CEPO_VARIANT_IS_AMBIGUOUS_HPP
+
+#endif //CEPO_VARIANT_IS_AMBIGUOUS_HPP
