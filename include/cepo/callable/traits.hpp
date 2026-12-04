@@ -483,6 +483,7 @@ struct callable_traits<impl::is_with_a_unique_operator, F>
 
 /*The following are all out-of-class definitions*/
 #if not defined(__cpp_inline_variables)
+
 /*For base function type*/
 template<typename Ret, typename... Args>
 constexpr bool callable_traits<Ret(Args...)>::is_c_style_variadic_function;
@@ -658,6 +659,7 @@ template<typename T, typename Ret, typename... Args>
 constexpr bool callable_traits<Ret(T::*)(Args..., ...) volatile &&>::is_c_style_variadic_function;
 template<typename T, typename Ret, typename... Args>
 constexpr bool callable_traits<Ret(T::*)(Args..., ...) const volatile &&>::is_c_style_variadic_function;
+
 #endif //not defined(__cpp_inline_variables)
 
 CEPO_NAMESPACE_END;

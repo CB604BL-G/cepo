@@ -61,16 +61,17 @@ auto main() -> int
 	CHECK(std::strcmp(here.file_name(), __FILE__) == 0);
 	CHECK(std::strstr(here.file_name(), "test.cpp") != nullptr);
 
-	//Run-time part: the named form puts the variable in the current scope.
-	CEPO_ANYWHERE_SOURCE_LOCATION(named);
+	//Run-time part: the value form also initializes a named variable, and the
+	//recorded line still points at the initializer.
+	anywhere named = CEPO_CURRENT_ANYWHERE_SOURCE_LOCATION();
 	constexpr unsigned named_line = __LINE__ - 1;
 	CHECK(named.line() == named_line);
 	CHECK(std::strcmp(named.file_name(), here.file_name()) == 0);
 
 	//Run-time part: two locations written on adjacent lines differ by one, so
 	//the line really comes from the call site and not from the header.
-	CEPO_ANYWHERE_SOURCE_LOCATION(first);
-	CEPO_ANYWHERE_SOURCE_LOCATION(second);
+	anywhere first = CEPO_CURRENT_ANYWHERE_SOURCE_LOCATION();
+	anywhere second = CEPO_CURRENT_ANYWHERE_SOURCE_LOCATION();
 	CHECK(second.line() == first.line() + 1);
 
 	//Run-time part: the value form is an rvalue and binds to a const reference.

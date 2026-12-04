@@ -56,7 +56,7 @@ struct probe
 {
 	void run()
 	{
-		CEPO_FUNCTION_SOURCE_LOCATION(here);
+		functional here = CEPO_CURRENT_FUNCTION_SOURCE_LOCATION();
 		constexpr unsigned here_line = __LINE__ - 1;
 		CHECK(here.line() == here_line);
 		CHECK(std::strcmp(here.file_name(), __FILE__) == 0);
@@ -68,14 +68,14 @@ struct probe
 template <typename T>
 void templated_probe(T)
 {
-	CEPO_FUNCTION_SOURCE_LOCATION(here);
+	functional here = CEPO_CURRENT_FUNCTION_SOURCE_LOCATION();
 	CHECK(std::strstr(here.function_name(), "templated_probe") != nullptr);
 }
 
 auto main() -> int
 {
 	//Run-time part: inside main the recorded function is main itself.
-	CEPO_FUNCTION_SOURCE_LOCATION(fs);
+	functional fs = CEPO_CURRENT_FUNCTION_SOURCE_LOCATION();
 	constexpr unsigned fs_line = __LINE__ - 1;
 	CHECK(fs.line() == fs_line);
 	CHECK(std::strcmp(fs.file_name(), __FILE__) == 0);
@@ -119,7 +119,7 @@ auto main() -> int
 	//portable here.
 	auto nameless = []()
 	{
-		CEPO_FUNCTION_SOURCE_LOCATION(here);
+		functional here = CEPO_CURRENT_FUNCTION_SOURCE_LOCATION();
 		return here.function_name() != nullptr and here.function_name()[0] != '\0';
 	};
 	CHECK(nameless());

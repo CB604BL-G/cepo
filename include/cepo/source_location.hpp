@@ -15,7 +15,7 @@
 
 //How to use these two classes.
 
-//Construct a location with one of the four macros at the bottom of this file,
+//Construct a location with one of the two macros at the bottom of this file,
 //or copy and move an existing one. Construction, copy construction, move
 //construction, copy assignment and move assignment are the only ways to keep
 //the recorded file, line and function name meaningful.
@@ -123,13 +123,7 @@ CEPO_NAMESPACE_END;
 #define CEPO_CURRENT_ANYWHERE_SOURCE_LOCATION() \
 	::cepo::anywhere_source_location{__FILE__, __LINE__}
 
-#define CEPO_ANYWHERE_SOURCE_LOCATION(var_name) \
-	::cepo::anywhere_source_location var_name{__FILE__, __LINE__}
-
 #define CEPO_CURRENT_FUNCTION_SOURCE_LOCATION() \
 	::cepo::function_source_location{__FILE__, CEPO_IMPL_CURRENT_FUNCTION, __LINE__}
-
-#define CEPO_FUNCTION_SOURCE_LOCATION(var_name) \
-	::cepo::function_source_location var_name{__FILE__, CEPO_IMPL_CURRENT_FUNCTION, __LINE__}
 
 #endif //CEPO_SOURCE_LOCATION_HPP
