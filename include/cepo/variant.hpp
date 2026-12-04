@@ -5,9 +5,11 @@
 
 #include "cepo/configs/namespace_macro.hpp"
 #include "cepo/type_traits/conjunction.hpp"
+#include "cepo/variant/copy_construction_base.hpp"
 #include "cepo/variant/traits.hpp"
 #include <cstddef>
 #include <type_traits>
+#include <utility>
 
 CEPO_NAMESPACE_START;
 
@@ -33,11 +35,16 @@ CEPO_NAMESPACE_START;
 //prefix throughout, as is_trivially_* and the other traits do. The
 //valueless_by_exception above names the state itself, not a member function.
 template<typename... Ts>
-class variant
+class variant : impl::variant_copy_construction_base<
+	impl::variant_traits<Ts...>::copy_construction, Ts...>
 {
 	static_assert(
 		sizeof...(Ts) > 0,
 		"cepo::variant: variant must consist of at least one alternative.");
+
+	static_assert(
+		conjunction<std::is_object<Ts>...>::value,
+		"cepo::variant: variant can not have a non-object type as an alternative.");
 
 	static_assert(
 		conjunction<std::is_destructible<Ts>...>::value,
@@ -45,10 +52,43 @@ class variant
 
 private:
 	using variant_traits = impl::variant_traits<Ts...>;
+	using first_type = typename variant_traits::first_type;
+
+	using base = impl::variant_copy_construction_base<
+		variant_traits::copy_construction, Ts...>;
+
+	using base::get_address;
+	using base::set_index;
 
 public:
-	template<std::enable_if<variant_traits::default_constructible, bool> = true>
-	constexpr variant() noexcept(variant_traits::nothrow_default_constructible);
+	template<
+		typename type = first_type,
+		typename std::enable_if<
+			std::is_default_constructible<
+				typename std::remove_cv<type>::type
+			>::value,
+			bool
+		>::type = true>
+	variant()
+		noexcept(std::is_nothrow_default_constructible<
+			typename std::remove_cv<first_type>::type
+		>::value)
+	{
+		using raw_type = typename std::remove_cv<first_type>::type;
+		new (get_address()) raw_type();
+		set_index(0);
+	}
+
+	variant(const variant& other) noexcept(noexcept(base(other))) = default;
+	variant(variant&& other) noexcept(noexcept(base(std::move(other)))) = default;
+	variant& operator=(const variant& other)
+		noexcept(noexcept(base::operator=(other))) = default;
+	variant& operator=(variant&& other)
+		noexcept(noexcept(base::operator=(std::move(other)))) = default;
+	~variant() noexcept(std::is_nothrow_destructible<base>::value) = default;
+
+	using base::is_valueless_by_exception;
+	using base::index;
 };
 
 CEPO_NAMESPACE_END;

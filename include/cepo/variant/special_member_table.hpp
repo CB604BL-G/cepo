@@ -21,15 +21,24 @@ struct variant_special_member_table
 {
 private:
 	template<typename T>
-	static void gen_copy_constructor(void* p1, const void* p2)
+	static typename std::enable_if<
+		std::is_copy_constructible<typename std::remove_cv<T>::type>::value
+	>::type gen_copy_constructor(void* p1, const void* p2)
 		noexcept(std::is_nothrow_copy_constructible<typename std::remove_cv<T>::type>::value)
 	{
 		using type = typename std::remove_cv<T>::type;
 		new (p1) type(*static_cast<const T*>(p2));
 	}
+
+	template<typename T>
+	static typename std::enable_if<
+		not std::is_copy_constructible<typename std::remove_cv<T>::type>::value
+	>::type gen_copy_constructor(void*, const void*) noexcept {}
 	
 	template<typename T>
-	static void gen_move_constructor(void* p1, void* p2)
+	static typename std::enable_if<
+		std::is_move_constructible<typename std::remove_cv<T>::type>::value
+	>::type gen_move_constructor(void* p1, void* p2)
 		noexcept(std::is_nothrow_move_constructible<typename std::remove_cv<T>::type>::value)
 	{
 		using type = typename std::remove_cv<T>::type;
@@ -37,18 +46,37 @@ private:
 	}
 
 	template<typename T>
-	static void gen_copy_assignment_operator(void* p1, const void* p2)
+	static typename std::enable_if<
+		not std::is_move_constructible<typename std::remove_cv<T>::type>::value
+	>::type gen_move_constructor(void*, void*) noexcept {}
+
+	template<typename T>
+	static typename std::enable_if<
+		std::is_copy_assignable<T>::value
+	>::type gen_copy_assignment_operator(void* p1, const void* p2)
 		noexcept(std::is_nothrow_copy_assignable<T>::value)
 	{
 		*static_cast<T*>(p1) = *static_cast<const T*>(p2);
 	}
+
+	template<typename T>
+	static typename std::enable_if<
+		not std::is_copy_assignable<T>::value
+	>::type gen_copy_assignment_operator(void*, const void*) noexcept {}
 	
 	template<typename T>
-	static void gen_move_assignment_operator(void* p1, void* p2)
+	static typename std::enable_if<
+		std::is_move_assignable<T>::value
+	>::type gen_move_assignment_operator(void* p1, void* p2)
 		noexcept(std::is_nothrow_move_assignable<T>::value)
 	{
 		*static_cast<T*>(p1) = std::move(*static_cast<T*>(p2));
 	}
+
+	template<typename T>
+	static typename std::enable_if<
+		not std::is_move_assignable<T>::value
+	>::type gen_move_assignment_operator(void*, void*) noexcept {}
 	
 	template<typename T>
 	static void gen_destructor(void* ptr)
