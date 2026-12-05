@@ -47,7 +47,7 @@ public:
 		//TODO: Add a try_at interface that supports probing capability.
 		static_assert(
 			index < sizeof...(Args),
-			"cepo::arg_list::at: Out of range");
+			"cepo::arg_list::at: out of range");
 
 		using type = typename at_helper<index>::type;
 	};

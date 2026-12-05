@@ -23,7 +23,7 @@ struct callable_traits
 {
 	static_assert(
 		always_false<Ts...>::value,
-		"cepo::callable_traits: Unable to match corresponding template specialization"
+		"cepo::callable_traits: Unable to match a corresponding template specialization"
 	);
 };
 

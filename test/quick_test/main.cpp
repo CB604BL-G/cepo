@@ -1,6 +1,9 @@
 #include "cepo/callable/call_result.hpp"
 #include "cepo/variant.hpp"
 #include "cepo/variant/best_match.hpp"
+#include "cepo/variant/find_index.hpp"
+#include "cepo/variant/is_ambiguous.hpp"
+#include "cepo/variant/npos.hpp"
 #include "cepo/variant/storage.hpp"
 #include <cstdio>
 #include <type_traits>
@@ -12,8 +15,5 @@ struct ndc
 
 auto main() -> int
 {
-	using overloads = cepo::impl::variant_overloads<int, bool, char, int>;
-	using result = cepo::call_result<overloads, int>::type;
-
-	static_assert(std::is_same<result, int>::value, "");
+	cepo::variant<const long, int> v = 12UL;
 }

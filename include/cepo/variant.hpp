@@ -5,7 +5,10 @@
 
 #include "cepo/configs/namespace_macro.hpp"
 #include "cepo/type_traits/conjunction.hpp"
+#include "cepo/type_traits/remove_cvref.hpp"
+#include "cepo/variant/best_match.hpp"
 #include "cepo/variant/copy_construction_base.hpp"
+#include "cepo/variant/is_ambiguous.hpp"
 #include "cepo/variant/traits.hpp"
 #include <cstddef>
 #include <type_traits>
@@ -23,10 +26,23 @@ CEPO_NAMESPACE_START;
 //CEPO does not take that fallback; it stays in the preceding branch and
 //copies in place instead, equivalent to
 //this->emplace<j>(*std::get_if<j>(std::addressof(rhs))).
-//A copy assignment therefore never needs a move constructor or a move
-//assignment operator of any alternative. When that copy constructor throws,
-//the alternative *this holds is destroyed first and *this becomes
-//valueless_by_exception instead of untouched.
+//When that copy constructor throws, the alternative *this holds is
+//destroyed first and *this becomes valueless_by_exception instead of
+//untouched. Measured with libc++ 21: a throwing copy construction during a
+//copy assignment leaves the standard library variant unchanged, while CEPO
+//reports is_valueless_by_exception() and index() == variant_npos.
+//The last step removes the need for any alternative to provide a move
+//constructor or a move assignment operator when a copy assignment runs.
+//That conclusion follows from the wording of [variant.assign] alone: the
+//fallback is spelled this->operator=(variant(rhs)), which names the move
+//assignment operator, so the wording implies one is required for a
+//potentially throwing copy constructor.
+//It is a reading of the standard document, not a measured property of any
+//implementation. With libc++ 21, std::variant still compiles a copy
+//assignment for an alternative that is noexcept move constructible, throws
+//from its copy constructor and deletes its move assignment operator, so the
+//conclusion does not hold there. Where this reading and an implementation
+//disagree, the implementation defines what a program may rely on.
 //The index() == rhs.index() branch is unchanged: the alternative is copy
 //assigned in place.
 
@@ -44,11 +60,11 @@ class variant : impl::variant_copy_construction_base<
 
 	static_assert(
 		conjunction<std::is_object<Ts>...>::value,
-		"cepo::variant: variant can not have a non-object type as an alternative.");
+		"cepo::variant: variant cannot have a non-object type as an alternative.");
 
 	static_assert(
 		conjunction<std::is_destructible<Ts>...>::value,
-		"cepo::variant: vatiant can not have a type is not destructible as an alternative.");
+		"cepo::variant: variant cannot have a non-destructible type as an alternative.");
 
 private:
 	using variant_traits = impl::variant_traits<Ts...>;
@@ -77,6 +93,41 @@ public:
 		using raw_type = typename std::remove_cv<first_type>::type;
 		new (get_address()) raw_type();
 		set_index(0);
+	}
+
+	template<
+		typename T,
+		typename BestMatch = typename impl::best_match<T, Ts...>::type,
+		typename std::enable_if<
+			not std::is_same<
+				typename remove_cvref<T>::type,
+				variant
+			>::value,
+			bool
+		>::type = true,
+		typename std::enable_if<
+			not impl::variant_is_ambiguous<
+				typename BestMatch::type, Ts...
+			>::value,
+			bool
+		>::type = true,
+		typename std::enable_if<
+			std::is_constructible<
+				typename BestMatch::type,
+				T
+			>::value,
+			bool
+		>::type = true>
+	variant(T&& value)
+		noexcept(
+			std::is_nothrow_constructible<
+				typename std::remove_cv<
+					typename BestMatch::type>::type, T
+			>::value)
+	{
+		using raw_type = typename std::remove_cv<typename BestMatch::type>::type;
+		new (get_address()) raw_type(std::forward<T>(value));
+		set_index(BestMatch::index);
 	}
 
 	variant(const variant& other) noexcept(noexcept(base(other))) = default;

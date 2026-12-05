@@ -220,7 +220,7 @@ class result<void, E> final
 {
 private:
 	static_assert(std::is_object<E>::value,
-		"cepo::result: E must be object types (no references/void/function)");
+		"cepo::result: E must be an object type (no references/void/function)");
 
 	static_assert(
 		std::is_move_constructible<E>::value,
@@ -228,7 +228,7 @@ private:
 
 	static_assert(
 		std::is_nothrow_destructible<E>::value,
-		"cepo::result: E must have nothrow destructor");
+		"cepo::result: E must have a nothrow destructor");
 
 	using base_type = impl::result_base_void_helper<void, E>;
 
@@ -278,7 +278,7 @@ class result<const void, E> final
 {
 private:
 	static_assert(std::is_object<E>::value,
-		"cepo::result: E must be object types (no references/void/function)");
+		"cepo::result: E must be an object type (no references/void/function)");
 
 	static_assert(
 		std::is_move_constructible<E>::value,
@@ -286,7 +286,7 @@ private:
 
 	static_assert(
 		std::is_nothrow_destructible<E>::value,
-		"cepo::result: E must have nothrow destructor");
+		"cepo::result: E must have a nothrow destructor");
 
 	using base_type = impl::result_base_void_helper<const void, E>;
 
@@ -336,7 +336,7 @@ class result<volatile void, E> final
 {
 private:
 	static_assert(std::is_object<E>::value,
-		"cepo::result: E must be object types (no references/void/function)");
+		"cepo::result: E must be an object type (no references/void/function)");
 
 	static_assert(
 		std::is_move_constructible<E>::value,
@@ -344,7 +344,7 @@ private:
 
 	static_assert(
 		std::is_nothrow_destructible<E>::value,
-		"cepo::result: E must have nothrow destructor");
+		"cepo::result: E must have a nothrow destructor");
 
 	using base_type = impl::result_base_void_helper<volatile void, E>;
 
@@ -394,7 +394,7 @@ class result<const volatile void, E> final
 {
 private:
 	static_assert(std::is_object<E>::value,
-		"cepo::result: E must be object types (no references/void/function)");
+		"cepo::result: E must be an object type (no references/void/function)");
 
 	static_assert(
 		std::is_move_constructible<E>::value,
@@ -402,7 +402,7 @@ private:
 
 	static_assert(
 		std::is_nothrow_destructible<E>::value,
-		"cepo::result: E must have nothrow destructor");
+		"cepo::result: E must have a nothrow destructor");
 
 	using base_type = impl::result_base_void_helper<const volatile void, E>;
 

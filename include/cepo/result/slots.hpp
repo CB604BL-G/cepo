@@ -24,7 +24,7 @@ private:
 
 	static_assert(
 		std::is_nothrow_destructible<T>::value,
-		"cepo::result_value_slot: T must have nothrow destructor");
+		"cepo::result_value_slot: T must have a nothrow destructor");
 	
 	using tag_type = impl::result_slot_value_tag;
 	using base_type = impl::result_slot_base<T, tag_type>;
@@ -103,7 +103,7 @@ class result_error_slot
 {
 private:
 	static_assert(std::is_object<E>::value,
-		"cepo::result_error_slot: E must be object types (no references/void/function)");
+		"cepo::result_error_slot: E must be an object type (no references/void/function)");
 
 	static_assert(
 		std::is_move_constructible<E>::value,
@@ -111,7 +111,7 @@ private:
 
 	static_assert(
 		std::is_nothrow_destructible<E>::value,
-		"cepo::result_error_slot: E must have nothrow destructor");
+		"cepo::result_error_slot: E must have a nothrow destructor");
 	
 	using tag_type = impl::result_slot_error_tag;
 	using base_type = impl::result_slot_base<E, tag_type>;
