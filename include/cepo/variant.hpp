@@ -9,6 +9,7 @@
 #include "cepo/variant/best_match.hpp"
 #include "cepo/variant/copy_construction_base.hpp"
 #include "cepo/variant/is_ambiguous.hpp"
+#include "cepo/variant/npos.hpp"
 #include "cepo/variant/traits.hpp"
 #include <cstddef>
 #include <type_traits>
@@ -73,61 +74,96 @@ private:
 	using base = impl::variant_copy_construction_base<
 		variant_traits::copy_construction, Ts...>;
 
+	using member_table = impl::variant_special_member_table<Ts...>;
+
 	using base::get_address;
 	using base::set_index;
 
+	template<typename T>
+	T* get_address_as() noexcept { return static_cast<T*>(get_address()); }
+
+	template<typename T>
+	const T* get_address_as() const noexcept { return static_cast<const T*>(get_address()); }
+
 public:
 	template<
-		typename type = first_type,
+		typename RawType = typename std::remove_cv<first_type>::type,
 		typename std::enable_if<
-			std::is_default_constructible<
-				typename std::remove_cv<type>::type
-			>::value,
+			std::is_default_constructible<RawType>::value,
 			bool
 		>::type = true>
 	variant()
-		noexcept(std::is_nothrow_default_constructible<
-			typename std::remove_cv<first_type>::type
-		>::value)
+		noexcept(std::is_nothrow_default_constructible<RawType>::value)
 	{
-		using raw_type = typename std::remove_cv<first_type>::type;
-		new (get_address()) raw_type();
+		new (get_address()) RawType();
 		set_index(0);
 	}
 
 	template<
 		typename T,
+		typename RawType = typename remove_cvref<T>::type,
 		typename BestMatch = typename impl::best_match<T, Ts...>::type,
+		typename BestMatchType = typename BestMatch::type,
+		typename BestMatchRawType = typename std::remove_cv<BestMatchType>::type,
 		typename std::enable_if<
-			not std::is_same<
-				typename remove_cvref<T>::type,
-				variant
-			>::value,
+			not std::is_same<RawType, variant>::value,
 			bool
 		>::type = true,
 		typename std::enable_if<
-			not impl::variant_is_ambiguous<
-				typename BestMatch::type, Ts...
-			>::value,
+			not impl::variant_is_ambiguous<BestMatchType, Ts...>::value,
 			bool
 		>::type = true,
 		typename std::enable_if<
-			std::is_constructible<
-				typename BestMatch::type,
-				T
-			>::value,
+			std::is_constructible<BestMatchRawType, T>::value,
 			bool
 		>::type = true>
 	variant(T&& value)
-		noexcept(
-			std::is_nothrow_constructible<
-				typename std::remove_cv<
-					typename BestMatch::type>::type, T
-			>::value)
+		noexcept(std::is_nothrow_constructible<BestMatchRawType, T>::value)
 	{
-		using raw_type = typename std::remove_cv<typename BestMatch::type>::type;
-		new (get_address()) raw_type(std::forward<T>(value));
+		new (get_address()) BestMatchRawType(std::forward<T>(value));
 		set_index(BestMatch::index);
+	}
+
+	template<
+		typename T,
+		typename RawType = typename remove_cvref<T>::type,
+		typename BestMatch = typename impl::best_match<T, Ts...>::type,
+		typename BestMatchType = typename BestMatch::type,
+		typename BestMatchRawType = typename std::remove_cv<BestMatchType>::type,
+		typename std::enable_if<
+			not std::is_same<RawType, variant>::value,
+			bool
+		>::type = true,
+		typename std::enable_if<
+			not impl::variant_is_ambiguous<BestMatchType, Ts...>::value,
+			bool
+		>::type = true,
+		typename std::enable_if<
+			std::is_constructible<BestMatchRawType, T>::value and
+			std::is_assignable<BestMatchType&, T>::value,
+			bool
+		>::type = true>
+	variant& operator=(T&& value)
+		noexcept(
+			std::is_nothrow_constructible<BestMatchRawType, T>::value and
+			std::is_nothrow_assignable<BestMatchType&, T>::value and
+			std::is_nothrow_destructible<base>::value)
+	{
+		if (index() != BestMatch::index)
+		{
+			if (not is_valueless_by_exception())
+			{
+				member_table::destructors[index()](get_address());
+				set_index(variant_npos);
+			}
+			
+			new (get_address()) BestMatchRawType(std::forward<T>(value));
+			set_index(BestMatch::index);
+		}
+		else
+			*static_cast<BestMatchRawType*>(get_address()) = std::forward<T>(value);
+
+		return *this;
 	}
 
 	variant(const variant& other) noexcept(noexcept(base(other))) = default;

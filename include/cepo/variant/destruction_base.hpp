@@ -31,12 +31,6 @@ protected:																						\
 	void* get_address() noexcept { return &storage; }											\
 	const void* get_address() const noexcept { return &storage; }								\
 																								\
-	template<typename T>																		\
-	T* get_address_as() noexcept { return reinterpret_cast<T*>(&storage); }						\
-																								\
-	template<typename T>																		\
-	const T* get_address_as() const noexcept { return reinterpret_cast<const T*>(&storage); }	\
-																								\
 	void set_index(std::size_t idx) noexcept { type_index = idx; }								\
 																								\
 public:																							\

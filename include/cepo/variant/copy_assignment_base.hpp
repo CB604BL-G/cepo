@@ -32,7 +32,6 @@ private:																					\
 																							\
 protected:																					\
 	using base::get_address;																\
-	using base::get_address_as;																\
 	using base::set_index;																	\
 																							\
 public:																						\
