@@ -27,11 +27,13 @@ CEPO_NAMESPACE_START;
 //and the state tag is what decides which member is alive.
 
 //A result is never constructed from a value directly.
-//make_result_value and make_result_error build a slot holding T
-//or E, and a result is built from that slot. If the slot failed
-//to construct its payload, or if moving the payload out of the
-//slot throws, the result is exceptional and the exception that
-//was thrown is recorded.
+//cepo::result_value<T> and cepo::result_error<E> are pending
+//branches: each holds either its payload or the exception that
+//stopped the payload from being built, and a result is built
+//from one of them. If the branch failed to construct its
+//payload, or if moving the payload out of the branch throws,
+//the result is exceptional and the exception that was thrown is
+//recorded.
 
 //The exceptional state means that the last operation threw and
 //that there is no value and no error to hand out. It is not a
@@ -55,7 +57,7 @@ CEPO_NAMESPACE_START;
 //previous state, and the payload it holds is left valid but
 //unspecified.
 
-//Because the slot -> result transfer is always a move, a T or E
+//Because the branch -> result transfer is always a move, a T or E
 //whose move constructor may throw can never produce an ok or
 //error result at all: the transfer fails at that step and the
 //result is exceptional. Only types that do not throw on move can
@@ -111,6 +113,7 @@ private:
 
 public:
 	using impl::result_base<T, E>::result_base;
+	using impl::result_base<T, E>::operator=;
 
 	using base_type::is_ok;
 	using base_type::is_error;
@@ -214,237 +217,73 @@ public:
 	}
 };
 
-template<typename E>
-class result<void, E> final
-	: private impl::result_base_void_helper<void, E>
-{
-private:
-	static_assert(std::is_object<E>::value,
-		"cepo::result: E must be an object type (no references/void/function)");
 
-	static_assert(
-		std::is_move_constructible<E>::value,
-		"cepo::result: E must be move-constructible");
-
-	static_assert(
-		std::is_nothrow_destructible<E>::value,
-		"cepo::result: E must have a nothrow destructor");
-
-	using base_type = impl::result_base_void_helper<void, E>;
-
-public:
-	using impl::result_base_void_helper<void, E>::result_base_void_helper;
-
-	using base_type::is_ok;
-	using base_type::is_error;
-	using base_type::is_exceptional;
-
-	using base_type::unwrap_error;
-	using base_type::get_exception;
-
-	template<typename Vp, typename Ep>
-	friend auto operator==(const result<Vp, Ep>& lhs, const result<Vp, Ep>& rhs)
-		noexcept(noexcept(lhs.compare_with(comparator::equal_to{}, rhs)))
-		-> typename std::enable_if<
-			std::is_same<Vp, void>::value and
-			std::is_same<Ep, E>::value and
-			is_callable<comparator::equal_to, const Ep&, const Ep&>::value,
-			bool
-		>::type
-	{
-		return lhs.compare_with(comparator::equal_to{}, rhs);
-	}
-
-	template<typename Vp, typename Ep>
-	friend auto operator!=(const result<Vp, Ep>& lhs, const result<Vp, Ep>& rhs)
-		noexcept(noexcept(lhs.compare_with(comparator::not_equal_to{}, rhs)))
-		-> typename std::enable_if<
-			std::is_same<Vp, void>::value and
-			std::is_same<Ep, E>::value and
-			is_callable<comparator::not_equal_to, const Ep&, const Ep&>::value,
-			bool
-		>::type
-	{
-		return lhs.compare_with(comparator::not_equal_to{}, rhs);
-	}
-
-	using base_type::ok;
-	using base_type::ignore_ok;
+#define CEPO_IMPL_RESULT_VOID(QUALIFIER)											\
+template<typename E>																\
+class result<QUALIFIER, E> final													\
+	: private impl::result_base_void_helper<QUALIFIER, E>							\
+{																					\
+private:																			\
+	static_assert(std::is_object<E>::value,											\
+		"cepo::result: E must be an object type (no references/void/function)");	\
+																					\
+	static_assert(																	\
+		std::is_move_constructible<E>::value,										\
+		"cepo::result: E must be move-constructible");								\
+																					\
+	static_assert(																	\
+		std::is_nothrow_destructible<E>::value,										\
+		"cepo::result: E must have a nothrow destructor");							\
+																					\
+	using base_type = impl::result_base_void_helper<QUALIFIER, E>;					\
+																					\
+public:																				\
+	using impl::result_base_void_helper<QUALIFIER, E>::result_base_void_helper;		\
+	using impl::result_base_void_helper<QUALIFIER, E>::operator=;					\
+																					\
+	using base_type::is_ok;															\
+	using base_type::is_error;														\
+	using base_type::is_exceptional;												\
+																					\
+	using base_type::unwrap_error;													\
+	using base_type::get_exception;													\
+																					\
+	template<typename Vp, typename Ep>												\
+	friend auto operator==(const result<Vp, Ep>& lhs, const result<Vp, Ep>& rhs)	\
+		noexcept(noexcept(lhs.compare_with(comparator::equal_to{}, rhs)))			\
+		-> typename std::enable_if<													\
+			std::is_same<Vp, QUALIFIER>::value and									\
+			std::is_same<Ep, E>::value and											\
+			is_callable<comparator::equal_to, const Ep&, const Ep&>::value,			\
+			bool																	\
+		>::type																		\
+	{																				\
+		return lhs.compare_with(comparator::equal_to{}, rhs);						\
+	}																				\
+																					\
+	template<typename Vp, typename Ep>												\
+	friend auto operator!=(const result<Vp, Ep>& lhs, const result<Vp, Ep>& rhs)	\
+		noexcept(noexcept(lhs.compare_with(comparator::not_equal_to{}, rhs)))		\
+		-> typename std::enable_if<													\
+			std::is_same<Vp, QUALIFIER>::value and									\
+			std::is_same<Ep, E>::value and											\
+			is_callable<comparator::not_equal_to, const Ep&, const Ep&>::value,		\
+			bool																	\
+		>::type																		\
+	{																				\
+		return lhs.compare_with(comparator::not_equal_to{}, rhs);					\
+	}																				\
+																					\
+	using base_type::ok;															\
+	using base_type::ignore_ok;														\
 };
 
-template<typename E>
-class result<const void, E> final
-	: private impl::result_base_void_helper<const void, E>
-{
-private:
-	static_assert(std::is_object<E>::value,
-		"cepo::result: E must be an object type (no references/void/function)");
+CEPO_IMPL_RESULT_VOID(void)
+CEPO_IMPL_RESULT_VOID(const void)
+CEPO_IMPL_RESULT_VOID(volatile void)
+CEPO_IMPL_RESULT_VOID(const volatile void)
 
-	static_assert(
-		std::is_move_constructible<E>::value,
-		"cepo::result: E must be move-constructible");
-
-	static_assert(
-		std::is_nothrow_destructible<E>::value,
-		"cepo::result: E must have a nothrow destructor");
-
-	using base_type = impl::result_base_void_helper<const void, E>;
-
-public:
-	using impl::result_base_void_helper<const void, E>::result_base_void_helper;
-
-	using base_type::is_ok;
-	using base_type::is_error;
-	using base_type::is_exceptional;
-
-	using base_type::unwrap_error;
-	using base_type::get_exception;
-	
-	template<typename Vp, typename Ep>
-	friend auto operator==(const result<Vp, Ep>& lhs, const result<Vp, Ep>& rhs)
-		noexcept(noexcept(lhs.compare_with(comparator::equal_to{}, rhs)))
-		-> typename std::enable_if<
-			std::is_same<Vp, const void>::value and
-			std::is_same<Ep, E>::value and
-			is_callable<comparator::equal_to, const Ep&, const Ep&>::value,
-			bool
-		>::type
-	{
-		return lhs.compare_with(comparator::equal_to{}, rhs);
-	}
-	
-	template<typename Vp, typename Ep>
-	friend auto operator!=(const result<Vp, Ep>& lhs, const result<Vp, Ep>& rhs)
-		noexcept(noexcept(lhs.compare_with(comparator::not_equal_to{}, rhs)))
-		-> typename std::enable_if<
-			std::is_same<Vp, const void>::value and
-			std::is_same<Ep, E>::value and
-			is_callable<comparator::not_equal_to, const Ep&, const Ep&>::value,
-			bool
-		>::type
-	{
-		return lhs.compare_with(comparator::not_equal_to{}, rhs);
-	}
-
-	using base_type::ok;
-	using base_type::ignore_ok;
-};
-
-template<typename E>
-class result<volatile void, E> final
-	: private impl::result_base_void_helper<volatile void, E>
-{
-private:
-	static_assert(std::is_object<E>::value,
-		"cepo::result: E must be an object type (no references/void/function)");
-
-	static_assert(
-		std::is_move_constructible<E>::value,
-		"cepo::result: E must be move-constructible");
-
-	static_assert(
-		std::is_nothrow_destructible<E>::value,
-		"cepo::result: E must have a nothrow destructor");
-
-	using base_type = impl::result_base_void_helper<volatile void, E>;
-
-public:
-	using impl::result_base_void_helper<volatile void, E>::result_base_void_helper;
-
-	using base_type::is_ok;
-	using base_type::is_error;
-	using base_type::is_exceptional;
-
-	using base_type::unwrap_error;
-	using base_type::get_exception;
-	
-	template<typename Vp, typename Ep>
-	friend auto operator==(const result<Vp, Ep>& lhs, const result<Vp, Ep>& rhs)
-		noexcept(noexcept(lhs.compare_with(comparator::equal_to{}, rhs)))
-		-> typename std::enable_if<
-			std::is_same<Vp, volatile void>::value and
-			std::is_same<Ep, E>::value and
-			is_callable<comparator::equal_to, const Ep&, const Ep&>::value,
-			bool
-		>::type
-	{
-		return lhs.compare_with(comparator::equal_to{}, rhs);
-	}
-
-	template<typename Vp, typename Ep>
-	friend auto operator!=(const result<Vp, Ep>& lhs, const result<Vp, Ep>& rhs)
-		noexcept(noexcept(lhs.compare_with(comparator::not_equal_to{}, rhs)))
-		-> typename std::enable_if<
-			std::is_same<Vp, volatile void>::value and
-			std::is_same<Ep, E>::value and
-			is_callable<comparator::not_equal_to, const Ep&, const Ep&>::value,
-			bool
-		>::type
-	{
-		return lhs.compare_with(comparator::not_equal_to{}, rhs);
-	}
-
-	using base_type::ok;
-	using base_type::ignore_ok;
-};
-
-template<typename E>
-class result<const volatile void, E> final
-	: private impl::result_base_void_helper<const volatile void, E>
-{
-private:
-	static_assert(std::is_object<E>::value,
-		"cepo::result: E must be an object type (no references/void/function)");
-
-	static_assert(
-		std::is_move_constructible<E>::value,
-		"cepo::result: E must be move-constructible");
-
-	static_assert(
-		std::is_nothrow_destructible<E>::value,
-		"cepo::result: E must have a nothrow destructor");
-
-	using base_type = impl::result_base_void_helper<const volatile void, E>;
-
-public:
-	using impl::result_base_void_helper<const volatile void, E>::result_base_void_helper;
-
-	using base_type::is_ok;
-	using base_type::is_error;
-	using base_type::is_exceptional;
-
-	using base_type::unwrap_error;
-	using base_type::get_exception;
-
-	template<typename Vp, typename Ep>
-	friend auto operator==(const result<Vp, Ep>& lhs, const result<Vp, Ep>& rhs)
-		noexcept(noexcept(lhs.compare_with(comparator::equal_to{}, rhs)))
-		-> typename std::enable_if<
-			std::is_same<Vp, const volatile void>::value and
-			std::is_same<Ep, E>::value and
-			is_callable<comparator::equal_to, const Ep&, const Ep&>::value,
-			bool
-		>::type
-	{
-		return lhs.compare_with(comparator::equal_to{}, rhs);
-	}
-	
-	template<typename Vp, typename Ep>
-	friend auto operator!=(const result<Vp, Ep>& lhs, const result<Vp, Ep>& rhs)
-		noexcept(noexcept(lhs.compare_with(comparator::not_equal_to{}, rhs)))
-		-> typename std::enable_if<
-			std::is_same<Vp, const volatile void>::value and
-			std::is_same<Ep, E>::value and
-			is_callable<comparator::not_equal_to, const Ep&, const Ep&>::value,
-			bool
-		>::type
-	{
-		return lhs.compare_with(comparator::not_equal_to{}, rhs);
-	}
-
-	using base_type::ok;
-	using base_type::ignore_ok;
-};
+#undef CEPO_IMPL_RESULT_VOID
 
 CEPO_NAMESPACE_END;
 

@@ -11,14 +11,14 @@
 
 CEPO_IMPL_NAMESPACE_START;
 
-template<typename T, typename Tag>
-class result_slot_base
+template<typename T>
+class result_branch_base
 {
 private:
 	//Need an uninitialized area
 	union area_type
 	{
-		T slot;
+		T storage;
 		std::exception_ptr exception_ptr;
 		
 		area_type() noexcept {}
@@ -32,7 +32,7 @@ private:
 	void construct_T(Args&&... args)
 		noexcept(std::is_nothrow_constructible<T, Args...>::value)
 	{
-		new (&area.slot) T(std::forward<Args>(args)...);
+		new (&area.storage) T(std::forward<Args>(args)...);
 		is_in_exceptional_state = false;
 	}
 
@@ -47,7 +47,7 @@ private:
 	void destroy_self() noexcept
 	{
 		if (not is_in_exceptional_state)
-			area.slot.~T();
+			area.storage.~T();
 		else
 		{
 			area.exception_ptr.~decltype(area.exception_ptr)();
@@ -58,7 +58,10 @@ private:
 	void destroy_to_useless() noexcept
 	{
 		destroy_self();
-		is_in_exceptional_state = true;
+		//Constructing the null pointer keeps the invariant "exceptional implies
+		//an exception_ptr is alive" true at every point, not only after the next
+		//construction fills the storage.
+		construct_exception_ptr(nullptr);
 	}
 
 public:
@@ -68,7 +71,7 @@ public:
 			std::is_constructible<T, Args...>::value,
 			int
 		>::type = 0>
-	explicit result_slot_base(Args&&... args) noexcept:
+	explicit result_branch_base(Args&&... args) noexcept:
 		area(),
 		is_in_exceptional_state(true)
 	{
@@ -82,7 +85,7 @@ public:
 		}
 	}
 
-	result_slot_base(result_slot_base&& other) noexcept:
+	result_branch_base(result_branch_base&& other) noexcept:
 		area(),
 		is_in_exceptional_state(true)
 	{
@@ -95,7 +98,7 @@ public:
 		
 		try
 		{
-			construct_T(std::move(other.area.slot));
+			construct_T(std::move(other.area.storage));
 		}
 		catch (...)
 		{
@@ -106,7 +109,7 @@ public:
 		//and the stored value becomes valid but unspecified
 	}
 
-	result_slot_base& operator=(result_slot_base&& other) noexcept
+	result_branch_base& operator=(result_branch_base&& other) noexcept
 	{
 		if (this == &other) return *this;
 
@@ -119,7 +122,7 @@ public:
 
 		try
 		{
-			construct_T(std::move(other.area.slot));
+			construct_T(std::move(other.area.storage));
 		}
 		catch (...)
 		{
@@ -129,17 +132,17 @@ public:
 		return *this;
 	}
 
-	//Unchecked: dereferencing an exceptional slot reads the dead branch
+	//Unchecked: dereferencing an exceptional branch reads the dead member
 	//of the union, which is undefined behavior. Check is_exceptional()
 	//first; cepo::result::unwrap_value is the checked path.
 	T& operator*() noexcept
 	{
-		return area.slot;
+		return area.storage;
 	}
 
 	const T& operator*() const noexcept
 	{
-		return area.slot;
+		return area.storage;
 	}
 
 	bool is_exceptional() const noexcept
@@ -154,77 +157,77 @@ public:
 			: std::exception_ptr{nullptr};
 	}
 
-	~result_slot_base() noexcept
+	~result_branch_base() noexcept
 	{
 		destroy_self();
 	}
 	
-	result_slot_base(const result_slot_base&) = delete;
-	result_slot_base& operator=(const result_slot_base&) = delete;
+	result_branch_base(const result_branch_base&) = delete;
+	result_branch_base& operator=(const result_branch_base&) = delete;
 };
 
-template<typename Tag>
-class result_slot_base<void, Tag>
+template<>
+class result_branch_base<void>
 {
 public:
-	explicit result_slot_base() noexcept = default;
-	result_slot_base(result_slot_base&&) noexcept = default;
-	result_slot_base& operator=(result_slot_base&&) noexcept = default;
-	~result_slot_base() noexcept = default;
+	explicit result_branch_base() noexcept = default;
+	result_branch_base(result_branch_base&&) noexcept = default;
+	result_branch_base& operator=(result_branch_base&&) noexcept = default;
+	~result_branch_base() noexcept = default;
 
 	bool is_exceptional() const noexcept { return false; }
 	std::exception_ptr get_exception() const noexcept { return std::exception_ptr{nullptr}; }
 
-	result_slot_base(const result_slot_base&) = delete;
-	result_slot_base& operator=(const result_slot_base&) = delete;
+	result_branch_base(const result_branch_base&) = delete;
+	result_branch_base& operator=(const result_branch_base&) = delete;
 };
 
-template<typename Tag>
-class result_slot_base<const void, Tag>
+template<>
+class result_branch_base<const void>
 {
 public:
-	explicit result_slot_base() noexcept = default;
-	result_slot_base(result_slot_base&&) noexcept = default;
-	result_slot_base& operator=(result_slot_base&&) noexcept = default;
-	~result_slot_base() noexcept = default;
+	explicit result_branch_base() noexcept = default;
+	result_branch_base(result_branch_base&&) noexcept = default;
+	result_branch_base& operator=(result_branch_base&&) noexcept = default;
+	~result_branch_base() noexcept = default;
 
 	bool is_exceptional() const noexcept { return false; }
 	std::exception_ptr get_exception() const noexcept { return std::exception_ptr{nullptr}; }
 
-	result_slot_base(const result_slot_base&) = delete;
-	result_slot_base& operator=(const result_slot_base&) = delete;
+	result_branch_base(const result_branch_base&) = delete;
+	result_branch_base& operator=(const result_branch_base&) = delete;
 };
 
-template<typename Tag>
-class result_slot_base<volatile void, Tag>
+template<>
+class result_branch_base<volatile void>
 {
 public:
-	explicit result_slot_base() noexcept = default;
-	result_slot_base(result_slot_base&&) noexcept = default;
-	result_slot_base& operator=(result_slot_base&&) noexcept = default;
-	~result_slot_base() noexcept = default;
+	explicit result_branch_base() noexcept = default;
+	result_branch_base(result_branch_base&&) noexcept = default;
+	result_branch_base& operator=(result_branch_base&&) noexcept = default;
+	~result_branch_base() noexcept = default;
 
 	bool is_exceptional() const noexcept { return false; }
 	std::exception_ptr get_exception() const noexcept { return std::exception_ptr{nullptr}; }
 
-	result_slot_base(const result_slot_base&) = delete;
-	result_slot_base& operator=(const result_slot_base&) = delete;
+	result_branch_base(const result_branch_base&) = delete;
+	result_branch_base& operator=(const result_branch_base&) = delete;
 };
 
-template<typename Tag>
-class result_slot_base<const volatile void, Tag>
+template<>
+class result_branch_base<const volatile void>
 {
 public:
-	explicit result_slot_base() noexcept = default;
-	result_slot_base(result_slot_base&&) noexcept = default;
-	result_slot_base& operator=(result_slot_base&&) noexcept = default;
-	~result_slot_base() noexcept = default;
+	explicit result_branch_base() noexcept = default;
+	result_branch_base(result_branch_base&&) noexcept = default;
+	result_branch_base& operator=(result_branch_base&&) noexcept = default;
+	~result_branch_base() noexcept = default;
 
 	bool is_exceptional() const noexcept { return false; }
 	std::exception_ptr get_exception() const noexcept { return std::exception_ptr{nullptr}; }
 
-	result_slot_base(const result_slot_base&) = delete;
-	result_slot_base& operator=(const result_slot_base&) = delete;
+	result_branch_base(const result_branch_base&) = delete;
+	result_branch_base& operator=(const result_branch_base&) = delete;
 };
 
 CEPO_IMPL_NAMESPACE_END;

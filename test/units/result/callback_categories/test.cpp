@@ -1,6 +1,6 @@
 #include "cepo/callable/is_callable.hpp"
 #include "cepo/result.hpp"
-#include "cepo/result/factory.hpp"
+#include "cepo/result/branches.hpp"
 #include <cstdio>
 #include <exception>
 #include <stdexcept>
@@ -20,7 +20,7 @@ static void check(bool ok, const char* what)
 	}
 }
 
-//Its move constructor throws, so make_result_value leaves the result in the
+//Its move constructor throws, so result_value leaves the result in the
 //exceptional state.
 struct throwing_move
 {
@@ -108,7 +108,7 @@ static void exceptional_pointer_compared()
 	std::string b;
 
 	cepo::result<throwing_move, int> r =
-		cepo::make_result_value<throwing_move>();
+		cepo::result_value<throwing_move>();
 
 	check(r.is_exceptional(), "result is exceptional");
 
@@ -117,7 +117,7 @@ static void exceptional_pointer_compared()
 	check(a == "move boom", "by-value exception_ptr receives the exception");
 
 	cepo::result<throwing_move, int> s =
-		cepo::make_result_value<throwing_move>();
+		cepo::result_value<throwing_move>();
 
 	s.ok([](throwing_move&) {}).ignore_error()
 		.exceptional(exceptional_by_const_ref{&b});
@@ -128,13 +128,13 @@ static void exceptional_is_skipped_for_other_states()
 {
 	bool called = false;
 
-	cepo::result<int, int> ok = cepo::make_result_value<int>(1);
+	cepo::result<int, int> ok = cepo::result_value<int>(1);
 	ok.ok([](int&) {})
 		.ignore_error()
 		.exceptional([&](std::exception_ptr) { called = true; });
 	check(not called, "by-value callback not called for an ok result");
 
-	cepo::result<int, int> err = cepo::make_result_error<int>(2);
+	cepo::result<int, int> err = cepo::result_error<int>(2);
 	err.ok([](int&) {})
 		.error([](const int&) {})
 		.exceptional([&](std::exception_ptr) { called = true; });
@@ -144,17 +144,17 @@ static void exceptional_is_skipped_for_other_states()
 static void by_value_in_every_stage()
 {
 	int value = 0;
-	cepo::result<int, int> r = cepo::make_result_value<int>(7);
+	cepo::result<int, int> r = cepo::result_value<int>(7);
 	r.ok(value_by_value{&value}).ignore_error();
 	check(value == 7, "ok passes T by value");
 
 	int error = 0;
-	cepo::result<int, int> e = cepo::make_result_error<int>(9);
+	cepo::result<int, int> e = cepo::result_error<int>(9);
 	e.ok([](int&) {}).error(error_by_value{&error}).ignore_exceptional();
 	check(error == 9, "error passes E by value");
 
 	int const_value = 0;
-	const cepo::result<int, int> c = cepo::make_result_value<int>(11);
+	const cepo::result<int, int> c = cepo::result_value<int>(11);
 	c.ok(value_by_value{&const_value}).ignore_error();
 	check(const_value == 11, "const ok passes const T by value");
 }
@@ -164,7 +164,7 @@ static void lvalue_functor_and_function_pointer()
 	std::string message;
 
 	cepo::result<throwing_move, int> r =
-		cepo::make_result_value<throwing_move>();
+		cepo::result_value<throwing_move>();
 
 	exceptional_by_value functor{&message};
 	r.ok([](throwing_move&) {}).ignore_error().exceptional(functor);
@@ -172,7 +172,7 @@ static void lvalue_functor_and_function_pointer()
 
 	std::string from_pointer;
 	cepo::result<throwing_move, int> p =
-		cepo::make_result_value<throwing_move>();
+		cepo::result_value<throwing_move>();
 	p.ok([](throwing_move&) {})
 		.ignore_error()
 		.exceptional(exceptional_by_value{&from_pointer});

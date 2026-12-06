@@ -2,7 +2,7 @@
 //or neither when the state is exceptional; moving must not leak or destroy
 //twice.
 #include "cepo/result.hpp"
-#include "cepo/result/factory.hpp"
+#include "cepo/result/branches.hpp"
 
 #include <cstdio>
 #include <stdexcept>
@@ -63,7 +63,7 @@ auto main() -> int
 {
 	//the ok state owns exactly one value
 	{
-		cepo::result<counted, int> r = cepo::make_result_value<counted>(1);
+		cepo::result<counted, int> r = cepo::result_value<counted>(1);
 		CHECK(r.is_ok());
 		CHECK(counted::alive == 1);
 	}
@@ -71,7 +71,7 @@ auto main() -> int
 
 	//the error state owns exactly one error
 	{
-		cepo::result<int, counted> r = cepo::make_result_error<counted>(2);
+		cepo::result<int, counted> r = cepo::result_error<counted>(2);
 		CHECK(r.is_error());
 		CHECK(counted::alive == 1);
 	}
@@ -80,7 +80,7 @@ auto main() -> int
 	//constructing the stored value fails: nothing is left alive
 	{
 		cepo::result<throws_on_construction, int> r =
-			cepo::make_result_value<throws_on_construction>();
+			cepo::result_value<throws_on_construction>();
 		CHECK(r.is_exceptional());
 		CHECK(!r.is_ok());
 		CHECK(!r.is_error());
@@ -90,17 +90,17 @@ auto main() -> int
 	//the move from the slot into the result fails: same outcome
 	{
 		cepo::result<throws_on_move, int> r =
-			cepo::make_result_value<throws_on_move>();
+			cepo::result_value<throws_on_move>();
 		CHECK(r.is_exceptional());
 		CHECK(r.get_exception() != nullptr);
 	}
 
 	//overwriting a value with an error destroys the value
 	{
-		cepo::result<counted, int> a = cepo::make_result_value<counted>(3);
+		cepo::result<counted, int> a = cepo::result_value<counted>(3);
 		CHECK(counted::alive == 1);
 
-		cepo::result<counted, int> b = cepo::make_result_error<int>(4);
+		cepo::result<counted, int> b = cepo::result_error<int>(4);
 		a = std::move(b);
 		CHECK(a.is_error());
 		CHECK(counted::alive == 0);
@@ -108,8 +108,8 @@ auto main() -> int
 
 	//overwriting an error with a value destroys the error
 	{
-		cepo::result<int, counted> a = cepo::make_result_error<counted>(5);
-		cepo::result<int, counted> b = cepo::make_result_value<int>(6);
+		cepo::result<int, counted> a = cepo::result_error<counted>(5);
+		cepo::result<int, counted> b = cepo::result_value<int>(6);
 		a = std::move(b);
 		CHECK(a.is_ok());
 		CHECK(counted::alive == 0);
@@ -117,7 +117,7 @@ auto main() -> int
 
 	//moving a value into a new result leaves exactly one object alive per side
 	{
-		cepo::result<counted, int> a = cepo::make_result_value<counted>(7);
+		cepo::result<counted, int> a = cepo::result_value<counted>(7);
 		cepo::result<counted, int> b(std::move(a));
 		CHECK(b.is_ok());
 		CHECK(counted::alive == 2);
@@ -126,7 +126,7 @@ auto main() -> int
 
 	//the void specialisation owns no value at all
 	{
-		cepo::result<void, int> r = cepo::make_result_value<void>();
+		cepo::result<void, int> r = cepo::result_value<void>();
 		CHECK(r.is_ok());
 		CHECK(!r.is_exceptional());
 	}

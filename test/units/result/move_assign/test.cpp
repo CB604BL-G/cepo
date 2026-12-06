@@ -1,11 +1,18 @@
 //Move construction and move assignment between the three states, including
 //self assignment and the documented behaviour of the source object.
+//
+//Assignment is offered only when both alternatives can be assigned. A type that
+//is move constructible but supplies no move assignment operator makes the result
+//of that type unassignable instead of silently falling back to destruction and
+//reconstruction: the library does not guess an operation the element type does
+//not provide.
 #include "cepo/result.hpp"
-#include "cepo/result/factory.hpp"
+#include "cepo/result/branches.hpp"
 
 #include <cstdio>
 #include <exception>
 #include <stdexcept>
+#include <type_traits>
 #include <utility>
 
 namespace
@@ -25,7 +32,8 @@ namespace
 #define CHECK(expr) check((expr), #expr, __LINE__)
 
 //Moving throws only when armed, so the same type can produce an ok result and
-//an exceptional one.
+//an exceptional one. No move assignment operator is declared, which also removes
+//the implicit copy assignment: this type deliberately cannot be assigned.
 struct maybe_throws
 {
 	static bool armed;
@@ -39,15 +47,45 @@ struct maybe_throws
 
 bool maybe_throws::armed = false;
 
+//The same throwing move, with an assignment operator this time, so a result of
+//it keeps the assignment operator that the cases below exercise.
+struct assignable_maybe_throws
+{
+	static bool armed;
+
+	assignable_maybe_throws() = default;
+	assignable_maybe_throws(assignable_maybe_throws&&)
+	{
+		if (armed) throw std::runtime_error("move boom");
+	}
+	assignable_maybe_throws& operator=(assignable_maybe_throws&&) noexcept = default;
+};
+
+bool assignable_maybe_throws::armed = false;
+
 using plain = cepo::result<int, int>;
-using armed = cepo::result<maybe_throws, int>;
+using armed = cepo::result<assignable_maybe_throws, int>;
+
+//The rule, stated where a reader will trip over it.
+static_assert(std::is_move_assignable<plain>::value,
+	"builtin alternatives keep the assignment operator");
+static_assert(std::is_move_assignable<armed>::value,
+	"an assignable alternative keeps the assignment operator");
+static_assert(!std::is_move_assignable<cepo::result<maybe_throws, int>>::value,
+	"a type without a move assignment operator makes the result unassignable");
+static_assert(!std::is_move_assignable<cepo::result<void, maybe_throws>>::value,
+	"the void specialisation follows the same rule for its error type");
+static_assert(std::is_move_assignable<cepo::result<void, int>>::value,
+	"an assignable error type keeps the assignment operator");
+static_assert(std::is_move_constructible<cepo::result<maybe_throws, int>>::value,
+	"construction is unaffected: only assignment is gated");
 
 auto main() -> int
 {
 	//ok <- ok
 	{
-		plain a = cepo::make_result_value<int>(1);
-		plain b = cepo::make_result_value<int>(2);
+		plain a = cepo::result_value<int>(1);
+		plain b = cepo::result_value<int>(2);
 		a = std::move(b);
 		CHECK(a.is_ok());
 		CHECK(a.unwrap_value() == 2);
@@ -56,8 +94,8 @@ auto main() -> int
 
 	//ok <- error
 	{
-		plain a = cepo::make_result_value<int>(1);
-		plain b = cepo::make_result_error<int>(9);
+		plain a = cepo::result_value<int>(1);
+		plain b = cepo::result_error<int>(9);
 		a = std::move(b);
 		CHECK(a.is_error());
 		CHECK(a.unwrap_error() == 9);
@@ -66,8 +104,8 @@ auto main() -> int
 
 	//error <- ok
 	{
-		plain a = cepo::make_result_error<int>(1);
-		plain b = cepo::make_result_value<int>(2);
+		plain a = cepo::result_error<int>(1);
+		plain b = cepo::result_value<int>(2);
 		a = std::move(b);
 		CHECK(a.is_ok());
 		CHECK(a.unwrap_value() == 2);
@@ -76,8 +114,8 @@ auto main() -> int
 
 	//error <- error
 	{
-		plain a = cepo::make_result_error<int>(1);
-		plain b = cepo::make_result_error<int>(2);
+		plain a = cepo::result_error<int>(1);
+		plain b = cepo::result_error<int>(2);
 		a = std::move(b);
 		CHECK(a.is_error());
 		CHECK(a.unwrap_error() == 2);
@@ -86,12 +124,12 @@ auto main() -> int
 
 	//ok <- exceptional: the exception is propagated and shared with the source
 	{
-		maybe_throws::armed = false;
-		armed target = cepo::make_result_value<maybe_throws>();
+		assignable_maybe_throws::armed = false;
+		armed target = cepo::result_value<assignable_maybe_throws>();
 		CHECK(target.is_ok());
 
-		maybe_throws::armed = true;
-		armed source = cepo::make_result_value<maybe_throws>();
+		assignable_maybe_throws::armed = true;
+		armed source = cepo::result_value<assignable_maybe_throws>();
 		CHECK(source.is_exceptional());
 		std::exception_ptr original = source.get_exception();
 
@@ -104,12 +142,12 @@ auto main() -> int
 
 	//exceptional <- ok: the exception is dropped
 	{
-		maybe_throws::armed = true;
-		armed target = cepo::make_result_value<maybe_throws>();
+		assignable_maybe_throws::armed = true;
+		armed target = cepo::result_value<assignable_maybe_throws>();
 		CHECK(target.is_exceptional());
 
-		maybe_throws::armed = false;
-		armed source = cepo::make_result_value<maybe_throws>();
+		assignable_maybe_throws::armed = false;
+		armed source = cepo::result_value<assignable_maybe_throws>();
 		CHECK(source.is_ok());
 
 		target = std::move(source);
@@ -122,9 +160,9 @@ auto main() -> int
 	//exceptional <- exceptional: the assignment takes over the other exception
 	//and the source keeps its own
 	{
-		maybe_throws::armed = true;
-		armed a = cepo::make_result_value<maybe_throws>();
-		armed b = cepo::make_result_value<maybe_throws>();
+		assignable_maybe_throws::armed = true;
+		armed a = cepo::result_value<assignable_maybe_throws>();
+		armed b = cepo::result_value<assignable_maybe_throws>();
 		std::exception_ptr a_original = a.get_exception();
 		std::exception_ptr b_original = b.get_exception();
 		CHECK(a_original != b_original);		//two distinct exceptions
@@ -139,14 +177,14 @@ auto main() -> int
 
 	//self move assignment does nothing
 	{
-		plain a = cepo::make_result_value<int>(5);
+		plain a = cepo::result_value<int>(5);
 		plain& alias = a;
 		a = std::move(alias);
 		CHECK(a.is_ok());
 		CHECK(a.unwrap_value() == 5);
 
-		maybe_throws::armed = true;
-		armed e = cepo::make_result_value<maybe_throws>();
+		assignable_maybe_throws::armed = true;
+		armed e = cepo::result_value<assignable_maybe_throws>();
 		armed& e_alias = e;
 		std::exception_ptr before = e.get_exception();
 		e = std::move(e_alias);
@@ -154,15 +192,32 @@ auto main() -> int
 		CHECK(e.get_exception() == before);
 	}
 
+	//A type without assignment can still be constructed and moved, it just has
+	//no assignment to reach for.
+	{
+		maybe_throws::armed = false;
+		cepo::result<maybe_throws, int> constructed = cepo::result_value<maybe_throws>();
+		CHECK(constructed.is_ok());
+
+		cepo::result<maybe_throws, int> moved(std::move(constructed));
+		CHECK(moved.is_ok());
+		CHECK(constructed.is_ok());
+
+		maybe_throws::armed = true;
+		cepo::result<maybe_throws, int> failing = cepo::result_value<maybe_throws>();
+		CHECK(failing.is_exceptional());
+		maybe_throws::armed = false;
+	}
+
 	//move construction keeps the state of both sides
 	{
-		plain a = cepo::make_result_value<int>(6);
+		plain a = cepo::result_value<int>(6);
 		plain b(std::move(a));
 		CHECK(b.is_ok());
 		CHECK(b.unwrap_value() == 6);
 		CHECK(a.is_ok());
 
-		plain c = cepo::make_result_error<int>(7);
+		plain c = cepo::result_error<int>(7);
 		plain d(std::move(c));
 		CHECK(d.is_error());
 		CHECK(d.unwrap_error() == 7);
@@ -171,12 +226,12 @@ auto main() -> int
 
 	//void results follow the same rules
 	{
-		cepo::result<void, int> a = cepo::make_result_value<void>();
+		cepo::result<void, int> a = cepo::result_value<void>();
 		cepo::result<void, int> b(std::move(a));
 		CHECK(a.is_ok());
 		CHECK(b.is_ok());
 
-		cepo::result<void, int> e = cepo::make_result_error<int>(8);
+		cepo::result<void, int> e = cepo::result_error<int>(8);
 		CHECK(e.is_error());
 		CHECK(e.unwrap_error() == 8);
 		e = std::move(b);

@@ -3,7 +3,7 @@
 //without a usable operator== makes the comparison unavailable instead of
 //failing somewhere inside the comparison itself.
 #include "cepo/result.hpp"
-#include "cepo/result/factory.hpp"
+#include "cepo/result/branches.hpp"
 
 struct no_equality
 {
@@ -12,7 +12,7 @@ struct no_equality
 
 auto main() -> int
 {
-	cepo::result<no_equality, int> a = cepo::make_result_value<no_equality>();
-	cepo::result<no_equality, int> b = cepo::make_result_value<no_equality>();
+	cepo::result<no_equality, int> a = cepo::result_value<no_equality>();
+	cepo::result<no_equality, int> b = cepo::result_value<no_equality>();
 	return (a == b) ? 0 : 1;
 }

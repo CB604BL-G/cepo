@@ -6,7 +6,7 @@
 #include "cepo/callable/is_nothrow_callable.hpp"
 #include "cepo/configs/namespace_macro.hpp"
 #include "cepo/result/bad_result_unwrap.hpp"
-#include "cepo/result/slots.hpp"
+#include "cepo/result/branches.hpp"
 #include <exception>
 #include <type_traits>
 #include <utility>
@@ -51,7 +51,10 @@ private:
 	void destroy_to_useless() noexcept
 	{
 		destroy_self();
-		state = state_type::exceptional;
+		//Constructing the null pointer keeps the invariant "exceptional implies
+		//an exception_ptr is alive" true at every point, not only after the next
+		//construction fills the storage.
+		construct_exception_ptr(nullptr);
 	}
 
 	template<typename... Args>
@@ -139,7 +142,7 @@ public:
 		//and the stored value becomes valid but unspecified
 	}
 
-	result_base(result_value_slot<T>&& value) noexcept:
+	result_base(result_value<T>&& value) noexcept:
 		area(),
 		state(state_type::exceptional)
 	{
@@ -159,7 +162,7 @@ public:
 		}
 	}
 
-	result_base(result_error_slot<E>&& error) noexcept:
+	result_base(result_error<E>&& error) noexcept:
 		area(),
 		state(state_type::exceptional)
 	{
@@ -179,27 +182,51 @@ public:
 		}
 	}
 
-	result_base& operator=(result_base&& other) noexcept
+	template<typename Tp, typename Ep>
+	typename std::enable_if<
+		std::is_same<T, Tp>::value and
+		std::is_same<E, Ep>::value and
+		std::is_move_assignable<Tp>::value and
+		std::is_move_assignable<Ep>::value,
+		result_base&
+	>::type
+	operator=(result_base<Tp, Ep>&& other) noexcept
 	{
 		if (this == &other) return *this;
 
-		destroy_to_useless();
-		if (other.is_exceptional())
+		if (state == other.state)
 		{
-			construct_exception_ptr(other.area.exception_ptr);
-			return *this;
+			try
+			{
+				if (state == state_type::ok)
+					area.value = std::move(other.area.value);
+				else if (state == state_type::error)
+					area.error = std::move(other.area.error);
+				else
+					area.exception_ptr = other.area.exception_ptr;
+			}
+			catch(...)
+			{
+				destroy_self();
+				construct_exception_ptr(std::current_exception());
+			}
 		}
-
-		try
+		else
 		{
-			if (other.is_ok())
-				construct_T(std::move(other.area.value));
-			else
-				construct_E(std::move(other.area.error));
-		}
-		catch (...)
-		{
-			construct_exception_ptr(std::current_exception());
+			destroy_self();
+			try
+			{
+				if (other.state == state_type::ok)
+					construct_T(std::move(other.area.value));
+				else if (other.state == state_type::error)
+					construct_E(std::move(other.area.error));
+				else
+					construct_exception_ptr(other.area.exception_ptr);
+			}
+			catch (...)
+			{
+				construct_exception_ptr(std::current_exception());
+			}
 		}
 
 		return *this;
@@ -291,7 +318,10 @@ private:
 	void destroy_to_useless() noexcept
 	{
 		destroy_self();
-		state = state_type::exceptional;
+		//Constructing the null pointer keeps the invariant "exceptional implies
+		//an exception_ptr is alive" true at every point, not only after the next
+		//construction fills the storage.
+		construct_exception_ptr(nullptr);
 	}
 
 	template<typename... Args>
@@ -364,12 +394,12 @@ public:
 	}
 
 	//There is NO data member in result_value_type when std::is_void<Void>::value is true
-	result_base_void(result_value_slot<Void>&&) noexcept:
+	result_base_void(result_value<Void>&&) noexcept:
 		area(),
 		state(state_type::ok)
 	{}
 
-	result_base_void(result_error_slot<E>&& error) noexcept:
+	result_base_void(result_error<E>&& error) noexcept:
 		area(),
 		state(state_type::exceptional)
 	{
@@ -389,29 +419,49 @@ public:
 		}
 	}
 
-	result_base_void& operator=(result_base_void&& other) noexcept
+	template<typename Vp, typename Ep>
+	typename std::enable_if<
+		std::is_same<Void, Vp>::value and
+		std::is_same<E, Ep>::value and
+		std::is_move_assignable<Ep>::value,
+		result_base_void&
+	>::type
+	operator=(result_base_void<Vp, Ep>&& other) noexcept
 	{
 		if (this == &other) return *this;
 
-		destroy_to_useless();
-		if (other.is_exceptional())
+		if (state == other.state)
 		{
-			construct_exception_ptr(other.area.exception_ptr);
-			return *this;
+			try
+			{
+				//ok has no payload of its own to assign
+				if (state == state_type::error)
+					area.error = std::move(other.area.error);
+				else if (state == state_type::exceptional)
+					area.exception_ptr = other.area.exception_ptr;
+			}
+			catch(...)
+			{
+				destroy_self();
+				construct_exception_ptr(std::current_exception());
+			}
 		}
-		else if (other.is_ok())
+		else
 		{
-			state = state_type::ok;
-			return *this;
-		}
-
-		try
-		{
-			construct_E(std::move(other.area.error));
-		}
-		catch (...)
-		{
-			construct_exception_ptr(std::current_exception());
+			destroy_self();
+			try
+			{
+				if (other.state == state_type::error)
+					construct_E(std::move(other.area.error));
+				else if (other.state == state_type::exceptional)
+					construct_exception_ptr(other.area.exception_ptr);
+				else
+					state = state_type::ok;
+			}
+			catch (...)
+			{
+				construct_exception_ptr(std::current_exception());
+			}
 		}
 
 		return *this;

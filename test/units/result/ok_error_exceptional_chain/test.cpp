@@ -5,7 +5,7 @@
 //only. ignore_ok() and ignore_error() cut a stage short without changing what
 //the remaining stages see.
 #include "cepo/result.hpp"
-#include "cepo/result/factory.hpp"
+#include "cepo/result/branches.hpp"
 
 #include <cstdio>
 #include <exception>
@@ -45,7 +45,7 @@ struct maybe_throws
 bool maybe_throws::armed = false;
 
 //The slot -> result transfer moves the stored value, so an error type whose
-//move constructor throws makes make_result_error fail as well.
+//move constructor throws makes result_error fail as well.
 struct error_throws_on_move
 {
 	static bool armed;
@@ -74,7 +74,7 @@ auto main() -> int
 {
 	//ok result: the ok callback runs and nothing else
 	{
-		cepo::result<int, int> r = cepo::make_result_value<int>(10);
+		cepo::result<int, int> r = cepo::result_value<int>(10);
 		counter c;
 
 		r.ok([&](int& v) { ++c.values; v += 1; })
@@ -89,7 +89,7 @@ auto main() -> int
 
 	//error result: the ok callback is skipped, the error callback runs
 	{
-		cepo::result<int, int> r = cepo::make_result_error<int>(77);
+		cepo::result<int, int> r = cepo::result_error<int>(77);
 		counter c;
 		int error_value = 0;
 
@@ -108,7 +108,7 @@ auto main() -> int
 	{
 		maybe_throws::armed = true;
 		cepo::result<maybe_throws, int> r =
-			cepo::make_result_value<maybe_throws>();
+			cepo::result_value<maybe_throws>();
 		maybe_throws::armed = false;
 
 		CHECK(r.is_exceptional());
@@ -132,11 +132,11 @@ auto main() -> int
 	}
 
 	//an error that fails to move leaves the result exceptional, so the error
-	//callback must not run even though make_result_error was called
+	//callback must not run even though result_error was called
 	{
 		error_throws_on_move::armed = true;
 		cepo::result<int, error_throws_on_move> r =
-			cepo::make_result_error<error_throws_on_move>(5);
+			cepo::result_error<error_throws_on_move>(5);
 		error_throws_on_move::armed = false;
 
 		CHECK(r.is_exceptional());
@@ -163,7 +163,7 @@ auto main() -> int
 	{
 		maybe_throws::armed = true;
 		cepo::result<maybe_throws, int> r =
-			cepo::make_result_value<maybe_throws>();
+			cepo::result_value<maybe_throws>();
 		maybe_throws::armed = false;
 
 		bool exceptional_ran = false;
@@ -175,7 +175,7 @@ auto main() -> int
 
 	//ignore_error() on an ok or an error result forwards nothing
 	{
-		cepo::result<int, int> good = cepo::make_result_value<int>(3);
+		cepo::result<int, int> good = cepo::result_value<int>(3);
 		bool ran = false;
 		good.ok([](int&) {}).ignore_error()
 			.exceptional([&](std::exception_ptr) { ran = true; });
@@ -183,7 +183,7 @@ auto main() -> int
 		CHECK(good.is_ok());
 		CHECK(good.unwrap_value() == 3);
 
-		cepo::result<int, int> bad = cepo::make_result_error<int>(4);
+		cepo::result<int, int> bad = cepo::result_error<int>(4);
 		bad.ok([](int&) {}).ignore_error()
 			.exceptional([&](std::exception_ptr) { ran = true; });
 		CHECK(!ran);
@@ -193,7 +193,7 @@ auto main() -> int
 
 	//ignore_ok() skips the value callback and keeps the rest of the chain
 	{
-		cepo::result<int, int> good = cepo::make_result_value<int>(5);
+		cepo::result<int, int> good = cepo::result_value<int>(5);
 		bool error_ran = false;
 		good.ignore_ok()
 			.error([&](const int&) { error_ran = true; })
@@ -201,7 +201,7 @@ auto main() -> int
 		CHECK(!error_ran);
 		CHECK(good.unwrap_value() == 5);		//the value is not touched
 
-		cepo::result<int, int> bad = cepo::make_result_error<int>(6);
+		cepo::result<int, int> bad = cepo::result_error<int>(6);
 		int error_value = 0;
 		bad.ignore_ok()
 			.error([&](const int& e) { error_value = e; })
@@ -211,19 +211,19 @@ auto main() -> int
 
 	//both stages ignored: the chain is consumed without running any callback
 	{
-		cepo::result<int, int> good = cepo::make_result_value<int>(7);
+		cepo::result<int, int> good = cepo::result_value<int>(7);
 		good.ignore_ok().ignore_error().ignore_exceptional();
 		CHECK(good.is_ok());
 		CHECK(good.unwrap_value() == 7);
 
-		cepo::result<int, int> bad = cepo::make_result_error<int>(8);
+		cepo::result<int, int> bad = cepo::result_error<int>(8);
 		bad.ignore_ok().ignore_error().ignore_exceptional();
 		CHECK(bad.is_error());
 		CHECK(bad.unwrap_error() == 8);
 
 		maybe_throws::armed = true;
 		cepo::result<maybe_throws, int> exceptional =
-			cepo::make_result_value<maybe_throws>();
+			cepo::result_value<maybe_throws>();
 		maybe_throws::armed = false;
 		exceptional.ok([&](maybe_throws&) { CHECK(false); })
 			.ignore_error()
@@ -233,14 +233,14 @@ auto main() -> int
 
 	//the const overloads follow the same rules
 	{
-		const cepo::result<int, int> good = cepo::make_result_value<int>(9);
+		const cepo::result<int, int> good = cepo::result_value<int>(9);
 		int seen = 0;
 		good.ok([&](const int& v) { seen = v; })
 			.error([](const int&) { CHECK(false); })
 			.exceptional([](std::exception_ptr) { CHECK(false); });
 		CHECK(seen == 9);
 
-		const cepo::result<int, int> bad = cepo::make_result_error<int>(11);
+		const cepo::result<int, int> bad = cepo::result_error<int>(11);
 		int error_seen = 0;
 		bad.ignore_ok()
 			.error([&](const int& e) { error_seen = e; })
@@ -250,14 +250,14 @@ auto main() -> int
 
 	//void results: the ok callback takes no argument, the rest is unchanged
 	{
-		cepo::result<void, int> good = cepo::make_result_value<void>();
+		cepo::result<void, int> good = cepo::result_value<void>();
 		bool ok_ran = false;
 		good.ok([&]() { ok_ran = true; })
 			.error([](const int&) { CHECK(false); })
 			.exceptional([](std::exception_ptr) { CHECK(false); });
 		CHECK(ok_ran);
 
-		cepo::result<void, int> bad = cepo::make_result_error<int>(12);
+		cepo::result<void, int> bad = cepo::result_error<int>(12);
 		bool ok_ran_on_error = false;
 		int error_seen = 0;
 		bad.ok([&]() { ok_ran_on_error = true; })
@@ -266,7 +266,7 @@ auto main() -> int
 		CHECK(!ok_ran_on_error);
 		CHECK(error_seen == 12);
 
-		cepo::result<void, int> quiet = cepo::make_result_value<void>();
+		cepo::result<void, int> quiet = cepo::result_value<void>();
 		quiet.ignore_ok().ignore_error().ignore_exceptional();
 		CHECK(quiet.is_ok());
 	}

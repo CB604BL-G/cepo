@@ -12,7 +12,7 @@
 //arguments it walks a short sample session, which is what the dependency test
 //does, so a successful run is a behavioural check and not just a link check.
 #include "cepo/result.hpp"
-#include "cepo/result/factory.hpp"
+#include "cepo/result/branches.hpp"
 
 #include <cstdio>
 #include <exception>
@@ -60,7 +60,7 @@ namespace
 	cepo::result<int, config_error> parse_port(const std::string& text)
 	{
 		if (text.empty())
-			return cepo::make_result_error<config_error>(config_error::not_a_number);
+			return cepo::result_error<config_error>(config_error::not_a_number);
 
 		int value = 0;
 
@@ -69,23 +69,23 @@ namespace
 			const char c = *it;
 
 			if (c < '0' || c > '9')
-				return cepo::make_result_error<config_error>(config_error::not_a_number);
+				return cepo::result_error<config_error>(config_error::not_a_number);
 
 			value = value * 10 + (c - '0');
 
 			if (value > 65535)
-				return cepo::make_result_error<config_error>(config_error::out_of_range);
+				return cepo::result_error<config_error>(config_error::out_of_range);
 		}
 
-		return cepo::make_result_value<int>(value);
+		return cepo::result_value<int>(value);
 	}
 
 	cepo::result<std::string, config_error> parse_host(const std::string& text)
 	{
 		if (text.empty())
-			return cepo::make_result_error<config_error>(config_error::empty_host);
+			return cepo::result_error<config_error>(config_error::empty_host);
 
-		return cepo::make_result_value<std::string>(text);
+		return cepo::result_value<std::string>(text);
 	}
 
 	//A step that checks something but produces nothing uses result<void, E>.
@@ -94,12 +94,12 @@ namespace
 	cepo::result<void, config_error> validate(const server_config& config)
 	{
 		if (config.host.empty())
-			return cepo::make_result_error<config_error>(config_error::empty_host);
+			return cepo::result_error<config_error>(config_error::empty_host);
 
 		if (config.port < 1024)
-			return cepo::make_result_error<config_error>(config_error::privileged_port);
+			return cepo::result_error<config_error>(config_error::privileged_port);
 
-		return cepo::make_result_value<void>();
+		return cepo::result_value<void>();
 	}
 
 	//The caller side of the contract. Every failure below is forwarded with an
@@ -114,7 +114,7 @@ namespace
 		config.port = 8080;
 
 		if (words.size() % 2 != 0)
-			return cepo::make_result_error<config_error>(config_error::missing_value);
+			return cepo::result_error<config_error>(config_error::missing_value);
 
 		for (std::size_t i = 0; i < words.size(); i += 2)
 		{
@@ -126,7 +126,7 @@ namespace
 				cepo::result<std::string, config_error> host = parse_host(argument);
 
 				if (host.is_error())
-					return cepo::make_result_error<config_error>(host.unwrap_error());
+					return cepo::result_error<config_error>(host.unwrap_error());
 
 				config.host = host.unwrap_value();
 			}
@@ -135,22 +135,22 @@ namespace
 				cepo::result<int, config_error> port = parse_port(argument);
 
 				if (port.is_error())
-					return cepo::make_result_error<config_error>(port.unwrap_error());
+					return cepo::result_error<config_error>(port.unwrap_error());
 
 				config.port = port.unwrap_value();
 			}
 			else
 			{
-				return cepo::make_result_error<config_error>(config_error::unknown_option);
+				return cepo::result_error<config_error>(config_error::unknown_option);
 			}
 		}
 
 		cepo::result<void, config_error> checked = validate(config);
 
 		if (checked.is_error())
-			return cepo::make_result_error<config_error>(checked.unwrap_error());
+			return cepo::result_error<config_error>(checked.unwrap_error());
 
-		return cepo::make_result_value<server_config>(config);
+		return cepo::result_value<server_config>(config);
 	}
 
 	//One place reports every outcome. Only the stage that matches the state of

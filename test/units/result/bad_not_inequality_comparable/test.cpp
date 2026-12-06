@@ -3,7 +3,7 @@
 //independently of the equality constraint. A type that only provides
 //operator== therefore supports == but not !=.
 #include "cepo/result.hpp"
-#include "cepo/result/factory.hpp"
+#include "cepo/result/branches.hpp"
 
 struct equality_only
 {
@@ -17,8 +17,8 @@ struct equality_only
 
 auto main() -> int
 {
-	cepo::result<equality_only, int> a = cepo::make_result_value<equality_only>();
-	cepo::result<equality_only, int> b = cepo::make_result_value<equality_only>();
+	cepo::result<equality_only, int> a = cepo::result_value<equality_only>();
+	cepo::result<equality_only, int> b = cepo::result_value<equality_only>();
 
 	bool equal = (a == b);		//fine
 	return (a != b) || equal;	//must not compile

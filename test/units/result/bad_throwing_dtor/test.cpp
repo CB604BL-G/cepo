@@ -1,7 +1,7 @@
 //Must not compile: both stored types need a nothrow destructor, because the
 //result destroys them from its own noexcept destructor and move assignment.
 #include "cepo/result.hpp"
-#include "cepo/result/factory.hpp"
+#include "cepo/result/branches.hpp"
 
 struct throwing_dtor
 {
@@ -10,7 +10,7 @@ struct throwing_dtor
 
 auto main() -> int
 {
-	cepo::result<throwing_dtor, int> r = cepo::make_result_value<throwing_dtor>();
+	cepo::result<throwing_dtor, int> r = cepo::result_value<throwing_dtor>();
 	(void)r;
 	return 0;
 }

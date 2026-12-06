@@ -10,7 +10,6 @@
 #include "cepo/macros/nodiscard.hpp"
 #include "cepo/result/result_base.hpp"
 #include "cepo/result/when_error.hpp"
-#include "cepo/type_traits/conjunction.hpp"
 #include <type_traits>
 #include <utility>
 
@@ -34,21 +33,22 @@ protected:
 	}
 
 public:
-	using result_base_void<Void, E>::result_base_void;
+	result_base_void_helper(result_base_void_helper&&) noexcept = default;
+	result_base_void_helper& operator=(result_base_void_helper&&) noexcept = default;
+	~result_base_void_helper() noexcept = default;
 
-	//Forward constructor
-	template<
-		typename... Args,
-		typename std::enable_if<
-			std::is_constructible<base_type, Args...>::value and
-			not conjunction<std::is_same<result_base_void_helper,
-				typename std::remove_cv<
-					typename std::remove_reference<Args>::type
-				>::type>...>::value,
-		int>::type = 0>
-	result_base_void_helper(Args&&... args) noexcept:
-		base_type::result_base_void(std::forward<Args>(args)...)
+	//The two branch constructors are the only way in.
+	result_base_void_helper(result_value<Void>&& value) noexcept:
+		base_type(std::move(value))
 	{}
+
+	result_base_void_helper(result_error<E>&& error) noexcept:
+		base_type(std::move(error))
+	{}
+
+	//The assignment operator is a template, so it is not a special member and
+	//nothing inherits it: each layer has to name it.
+	using base_type::operator=;
 
 	using base_type::is_ok;
 	using base_type::is_error;

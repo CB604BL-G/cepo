@@ -2,7 +2,7 @@
 //must match the state that was actually violated.
 #include "cepo/result.hpp"
 #include "cepo/result/bad_result_unwrap.hpp"
-#include "cepo/result/factory.hpp"
+#include "cepo/result/branches.hpp"
 
 #include <cstdio>
 #include <cstring>
@@ -37,9 +37,9 @@ using exc_result = cepo::result<throws_on_construction, int>;
 
 auto main() -> int
 {
-	ok_result good = cepo::make_result_value<int>(42);
-	ok_result bad = cepo::make_result_error<int>(7);
-	exc_result broken = cepo::make_result_value<throws_on_construction>();
+	ok_result good = cepo::result_value<int>(42);
+	ok_result bad = cepo::result_error<int>(7);
+	exc_result broken = cepo::result_value<throws_on_construction>();
 
 	//state queries
 	CHECK(good.is_ok());
