@@ -203,7 +203,7 @@ public:
 				T0,
 				std::is_copy_constructible,
 				std::is_trivially_copy_constructible>::state,
-				variant_special_member_traits<
+			variant_special_member_traits<
 				Ts,
 				std::is_copy_constructible,
 				std::is_trivially_copy_constructible>::state...
@@ -215,7 +215,7 @@ public:
 				T0,
 				std::is_move_constructible,
 				std::is_trivially_move_constructible>::state,
-				variant_special_member_traits<
+			variant_special_member_traits<
 				Ts,
 				std::is_move_constructible,
 				std::is_trivially_move_constructible>::state...

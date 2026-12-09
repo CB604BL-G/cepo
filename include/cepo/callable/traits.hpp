@@ -3,11 +3,10 @@
 #ifndef CEPO_CALLABLE_TRAITS_HPP
 #define CEPO_CALLABLE_TRAITS_HPP
 
-#include "cepo/callable/arg_list.hpp"
-#include "cepo/callable/has_unoverloaded_operator.hpp"
+#include "cepo/callable/has_unique_call_operator.hpp"
 #include "cepo/callable/t_tags.hpp"
 #include "cepo/configs/namespace_macro.hpp"
-#include "cepo/utility/always_false.hpp"
+#include "cepo/utility/type_pack.hpp"
 #include <cstddef>
 #include <type_traits>
 
@@ -16,16 +15,10 @@
 //For types with top-level cv-qualifiers or top-level reference
 //qualifiers, you need to manually remove them before using the
 //type as a template argument.
-CEPO_NAMESPACE_START;
+CEPO_IMPL_NAMESPACE_START;
 
 template<typename... Ts>
-struct callable_traits
-{
-	static_assert(
-		always_false<Ts...>::value,
-		"cepo::callable_traits: Unable to match a corresponding template specialization"
-	);
-};
+struct callable_traits {};
 
 /*For base function type*/
 template<typename Ret, typename... Args>
@@ -43,19 +36,14 @@ struct callable_traits<Ret(Args...)>
 	static constexpr bool is_lvalue_ref_qualified = false;
 	static constexpr bool is_rvalue_ref_qualified = false;
 	
-	using fixed_arg_types = arg_list<Args...>;
+	using fixed_arg_types = type_pack<Args...>;
 
 	static constexpr std::size_t fixed_arg_count = fixed_arg_types::size;
 
 	template<std::size_t index>
-	using arg_type_at = typename fixed_arg_types::template at<index>::type;
+	using arg_type_at = typename fixed_arg_types::template at<index>;
 
 	using return_type = Ret;
-
-	//The void here is a sentinel type
-	//meaning there's no class type
-	//This attribute is reserved for member function pointers
-	using class_type = void;
 };
 
 /*For abominable function type*/
@@ -446,38 +434,21 @@ struct callable_traits<F>
 		typename std::conditional<std::is_class<F>::value,
 			impl::is_class_type, impl::is_not_class_type
 		>::type,
-		F
-	>
+		F>
 {};
 
 template<typename F>
 struct callable_traits<impl::is_class_type, F>
 	: callable_traits<
-		typename std::conditional<impl::has_unoverloaded_operator<F>::value,
-			impl::is_with_a_unique_operator, impl::is_not_with_a_unique_operator
+		typename std::conditional<
+			has_unique_call_operator<F>::value,
+			is_with_a_unique_call_operator, is_not_with_a_unique_call_operator
 		>::type,
-		F
-	>
+		F>
 {};
 
 template<typename F>
-struct callable_traits<impl::is_not_class_type, F>
-{
-	static_assert(
-		always_false<F>::value,
-		"cepo::callable_traits: T is not a callable type");
-};
-
-template<typename F>
-struct callable_traits<impl::is_not_with_a_unique_operator, F>
-{
-	static_assert(
-		always_false<F>::value,
-		"cepo::callable_traits: T is not a callable type with a unique operator()");
-};
-
-template<typename F>
-struct callable_traits<impl::is_with_a_unique_operator, F>
+struct callable_traits<impl::is_with_a_unique_call_operator, F>
 	: callable_traits<decltype(&F::operator())>
 {};
 
@@ -661,6 +632,29 @@ template<typename T, typename Ret, typename... Args>
 constexpr bool callable_traits<Ret(T::*)(Args..., ...) const volatile &&>::is_c_style_variadic_function;
 
 #endif //not defined(__cpp_inline_variables)
+
+CEPO_IMPL_NAMESPACE_END;
+
+CEPO_NAMESPACE_START;
+
+//class_type is present when the callable carries a class, that is pointer
+//to member functions, and class types holding a unique operator(). Its
+//value is the class that declares the member function, so a functor that
+//inherits operator() reports the base class, while a lambda reports its
+//own closure type. It is always an unqualified class type, the cv and
+//reference qualifiers of the member function never reach it.
+//For plain function types, function pointers, and any type that matches no
+//specialization, class_type is absent. The absence is the signal itself,
+//there is no sentinel value to compare against, so detection goes through
+//a void_t style probe where the missing member is a substitution failure.
+//Absence only means this traits does not describe a class, it does not
+//tell a non-callable type from a callable one, is_callable answers that.
+//Top-level cv and reference qualifiers on the argument are not removed,
+//see the note at the top of this file.
+template<typename F>
+struct callable_traits
+	: impl::callable_traits<F>
+{};
 
 CEPO_NAMESPACE_END;
 

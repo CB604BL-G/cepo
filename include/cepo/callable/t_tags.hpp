@@ -9,8 +9,8 @@ CEPO_IMPL_NAMESPACE_START;
 
 struct is_not_class_type{};
 struct is_class_type{};
-struct is_not_with_a_unique_operator{};
-struct is_with_a_unique_operator{};
+struct is_not_with_a_unique_call_operator{};
+struct is_with_a_unique_call_operator{};
 
 CEPO_IMPL_NAMESPACE_END;
 
