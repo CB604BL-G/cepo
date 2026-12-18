@@ -30,6 +30,18 @@ namespace
 	using function_pointer = long(*)(short);
 	using member_pointer = int (object::*)(int) const &;
 	using abominable = int(int) const volatile &&;
+
+	template<typename T>
+	auto class_type_probe(int) -> decltype(
+		static_cast<typename cepo::callable_traits<T>::class_type*>(nullptr),
+		std::true_type{});
+
+	template<typename T>
+	std::false_type class_type_probe(...);
+
+	template<typename T>
+	struct has_class_type : decltype(class_type_probe<T>(0))
+	{};
 }
 
 static_assert(cepo::callable_traits<plain_function>::fixed_arg_count == 2,
@@ -52,9 +64,8 @@ static_assert(std::is_same<
 static_assert(std::is_same<
 	cepo::callable_traits<plain_function>::return_type, int>::value,
 	"return type");
-static_assert(std::is_same<
-	cepo::callable_traits<plain_function>::class_type, void>::value,
-	"no class type sentinel");
+static_assert(!has_class_type<plain_function>::value,
+	"plain functions have no class type member");
 
 static_assert(cepo::callable_traits<variadic_function>::is_c_style_variadic_function,
 	"C-style variadic function");

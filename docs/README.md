@@ -34,10 +34,11 @@ comment block describing its contract; the five guides above cover the
 components with the largest public surface. Implementation headers under
 `cepo/result/`, `cepo/variant/` and `cepo/optional/` are not part of the public
 interface - include `cepo/result.hpp`, `cepo/variant.hpp` and
-`cepo/optional.hpp` instead. Within `cepo/callable/`,
-`call_category_macros.hpp`, `t_tags.hpp` and `has_unoverloaded_operator.hpp`
-are implementation details; use the other callable headers listed in
-[`callable.md`](callable.md).
+`cepo/optional.hpp` instead. Within `cepo/callable/`, `call_category_macros.hpp`, `t_tags.hpp`,
+`has_unique_call_operator.hpp` and `has_unoverloaded_operator.hpp` are
+implementation details; use the other callable headers listed in
+[`callable.md`](callable.md). `cepo/utility/void_t.hpp` and
+`cepo/utility/type_pack.hpp` are public utility headers.
 
 ## 简体中文
 
@@ -58,6 +59,7 @@ are implementation details; use the other callable headers listed in
 公开头文件本身就是 API 参考：每个公开头文件开头都有一段说明其契约的注释。上面的
 五份指南覆盖公开接口最大的五个组件。`cepo/result/`、`cepo/variant/` 与
 `cepo/optional/` 下的实现头文件不属于公开接口，请直接包含 `cepo/result.hpp`、
-`cepo/variant.hpp` 与 `cepo/optional.hpp`。在 `cepo/callable/` 中，
-`call_category_macros.hpp`、`t_tags.hpp` 与 `has_unoverloaded_operator.hpp` 属于
-实现细节；请使用 [`callable.md`](callable.md) 列出的其余可调用对象头文件。
+`cepo/variant.hpp` 与 `cepo/optional.hpp`。在 `cepo/callable/` 中，`call_category_macros.hpp`、`t_tags.hpp`、
+`has_unique_call_operator.hpp` 与 `has_unoverloaded_operator.hpp` 属于实现细节；
+请使用 [`callable.md`](callable.md) 列出的其余可调用对象头文件。
+`cepo/utility/void_t.hpp` 与 `cepo/utility/type_pack.hpp` 是公开工具头文件。

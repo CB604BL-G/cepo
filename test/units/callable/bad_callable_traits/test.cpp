@@ -2,7 +2,8 @@
 //with a unique operator().
 #include "cepo/callable/traits.hpp"
 
-static_assert(sizeof(cepo::callable_traits<int>) > 0, "force instantiation");
+static_assert(sizeof(typename cepo::callable_traits<int>::return_type) > 0,
+	"non-callable traits have no return_type");
 
 int main()
 {

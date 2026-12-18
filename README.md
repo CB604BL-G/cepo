@@ -30,7 +30,7 @@ Patches for C++11, and more than just patches<br>
 | [`cepo/callable/`](include/cepo/callable/) | `callable_traits`, `callable_traits_of`, `arg_list`, `try_at`, `call_result`, `is_callable`, `is_nothrow_callable`, `call` | Callable introspection and invocation with three call categories |
 | [`cepo/type_traits/`](include/cepo/type_traits/) | traits | `conjunction`, `disjunction`, `negation`, `remove_cvref` and array / bool-testable traits |
 | [`cepo/comparator/`](include/cepo/comparator/) | comparators | `equal_to`, `not_equal_to`, `less`, `less_equal`, `greater`, `greater_equal` |
-| [`cepo/utility/`](include/cepo/utility/) | utilities | `nil_type`, `priority_tag`, `as_const`, `always_false` |
+| [`cepo/utility/`](include/cepo/utility/) | utilities | `nil_type`, `priority_tag`, `as_const`, `always_false`, `void_t`, `type_pack` |
 
 `cepo::result` is not a drop-in `std::expected`, `cepo::variant` is not a
 drop-in `std::variant`, and `cepo::optional` is not a drop-in `std::optional`;
@@ -136,7 +136,7 @@ Referenced third-party projects are recorded in
 | [`cepo/callable/`](include/cepo/callable/) | `callable_traits`、`callable_traits_of`、`arg_list`、`try_at`、`call_result`、`is_callable`、`is_nothrow_callable`、`call` | 可调用对象自省与三种调用类别的一次调用 |
 | [`cepo/type_traits/`](include/cepo/type_traits/) | 类型特征 | `conjunction`、`disjunction`、`negation`、`remove_cvref` 以及数组、布尔可测试性等特征 |
 | [`cepo/comparator/`](include/cepo/comparator/) | 比较器 | `equal_to`、`not_equal_to`、`less`、`less_equal`、`greater`、`greater_equal` |
-| [`cepo/utility/`](include/cepo/utility/) | 工具 | `nil_type`、`priority_tag`、`as_const`、`always_false` |
+| [`cepo/utility/`](include/cepo/utility/) | 工具 | `nil_type`、`priority_tag`、`as_const`、`always_false`、`void_t`、`type_pack` |
 
 `cepo::result` 不是 `std::expected` 的完全替代品，`cepo::variant` 也不是
 `std::variant` 的完全替代品，`cepo::optional` 同样不是 `std::optional` 的完全

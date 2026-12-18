@@ -21,6 +21,8 @@ The `cepo/callable/` headers provide two groups of tools:
 
 - **Introspection**: `callable_traits`, `callable_traits_of`, `arg_list`,
   `arg_type_at`, `call_result`, `is_callable` and `is_nothrow_callable`.
+  `callable_traits` stores its fixed parameter pack as `cepo::type_pack` from
+  `cepo/utility/type_pack.hpp`.
 - **Invocation**: `cepo::call`, which dispatches through three call categories.
 
 The headers are used throughout CEPO: `variant::visit` invokes visitors with
@@ -33,8 +35,10 @@ for function objects, function pointers and pointer-to-member functions; it does
 not implement the full INVOKE rules (for example `reference_wrapper`
 unwrapping or data-member access).
 
-`call_category_macros.hpp`, `t_tags.hpp` and `has_unoverloaded_operator.hpp`
-are implementation headers. Include the public headers above instead.
+`call_category_macros.hpp`, `t_tags.hpp`, `has_unique_call_operator.hpp` and
+`has_unoverloaded_operator.hpp` are implementation headers. Include the public
+headers above instead. `cepo/utility/void_t.hpp` and
+`cepo/utility/type_pack.hpp` are the corresponding public utility headers.
 
 ### Quick example
 
@@ -109,18 +113,24 @@ Its members are:
 | `is_pointer_to_member_function` | `R(C::*)(Args...)` with qualifiers |
 | `is_const_qualified`, `is_volatile_qualified` | cv qualifiers of the function type |
 | `is_ref_qualified`, `is_lvalue_ref_qualified`, `is_rvalue_ref_qualified` | ref qualifiers of the function type |
-| `fixed_arg_types` | `arg_list<Args...>` of the fixed parameters |
+| `fixed_arg_types` | `cepo::type_pack<Args...>` of the fixed parameters |
 | `fixed_arg_count` | number of fixed parameters |
 | `arg_type_at<I>` | the `I`-th fixed parameter type |
 | `return_type` | the return type |
-| `class_type` | the class of a member pointer, or `void` as a sentinel |
+| `class_type` | the class of a member pointer or a unique-`operator()` class; absent for plain function types |
+
+The traits are SFINAE-friendly: a type that matches no specialization has no
+members at all, so detection through `void_t`-style probes reports false
+instead of causing a hard error. In particular `class_type` is absent rather
+than set to a sentinel, and absence does not by itself mean the type is not
+callable - use `cepo::is_callable` for that.
 
 `callable_traits_of<F>` is a convenience alias that strips top-level cv and
 reference qualifiers before selecting the specialization. Qualifiers that are
-part of a function type, such as `int(int) const &`, are preserved. For a
-class with an overloaded or template `operator()`, `callable_traits` is
-ill-formed: the type cannot be reduced to a single signature. `cepo::call` and
-`is_callable` still work with such objects.
+part of a function type, such as `int(int) const &`, are preserved. A class with
+an overloaded or template `operator()` cannot be reduced to a single signature,
+so its `callable_traits` has no members; `cepo::call` and `is_callable` still
+work with such objects.
 
 `noexcept` is not part of a function type in C++11, so the traits do not
 consider it.
@@ -184,6 +194,8 @@ when `__cpp_noexcept_function_type` is defined.
 
 - **类型自省**：`callable_traits`、`callable_traits_of`、`arg_list`、
   `arg_type_at`、`call_result`、`is_callable` 与 `is_nothrow_callable`。
+  `callable_traits` 将固定形参包保存为 `cepo/utility/type_pack.hpp` 中的
+  `cepo::type_pack`。
 - **调用**：`cepo::call`，通过三种调用类别分派。
 
 这些头文件在 CEPO 内部被广泛使用：`variant::visit` 通过 `cepo::call` 调用访问者，
@@ -194,8 +206,9 @@ when `__cpp_noexcept_function_type` is defined.
 指针的一次调用，不实现完整的 INVOKE 规则（例如 `reference_wrapper` 解包或数据
 成员访问）。
 
-`call_category_macros.hpp`、`t_tags.hpp` 与 `has_unoverloaded_operator.hpp` 是
-实现头文件，请包含上述公开头文件而不是它们。
+`call_category_macros.hpp`、`t_tags.hpp`、`has_unique_call_operator.hpp` 与
+`has_unoverloaded_operator.hpp` 是实现头文件，请包含上述公开头文件而不是它们。
+`cepo/utility/void_t.hpp` 与 `cepo/utility/type_pack.hpp` 是对应的公开工具头文件。
 
 ### 快速示例
 
@@ -265,15 +278,20 @@ int main()
 | `is_pointer_to_member_function` | `R(C::*)(Args...)`（可带限定） |
 | `is_const_qualified`、`is_volatile_qualified` | 函数类型的 cv 限定 |
 | `is_ref_qualified`、`is_lvalue_ref_qualified`、`is_rvalue_ref_qualified` | 函数类型的 ref 限定 |
-| `fixed_arg_types` | 固定形参构成的 `arg_list<Args...>` |
+| `fixed_arg_types` | 固定形参构成的 `cepo::type_pack<Args...>` |
 | `fixed_arg_count` | 固定形参个数 |
 | `arg_type_at<I>` | 第 `I` 个固定形参类型 |
 | `return_type` | 返回类型 |
-| `class_type` | 成员指针的类；非成员时为哨兵 `void` |
+| `class_type` | 成员指针或唯一 `operator()` 类所属的类；普通函数类型没有该成员 |
+
+这些 traits 支持 SFINAE：不匹配任何特化的类型完全没有成员，因此通过 `void_t`
+风格的探测会得到 false，而不是硬性编译错误。特别是 `class_type` 在不存在时是
+“没有该成员”，而不是哨兵值；成员缺失本身也不表示该类型不可调用，是否可调用
+应使用 `cepo::is_callable` 判断。
 
 `callable_traits_of<F>` 是便捷别名，在选择特化前去掉顶层 cv 与引用限定。属于
 函数类型本身的限定（如 `int(int) const &`）会被保留。若类的 `operator()` 被重载
-或是模板，`callable_traits` 无法形成错误信息：该类型不能归约为单一签名。此时
+或是模板，该类型不能归约为单一签名，其 `callable_traits` 没有成员；此时
 `cepo::call` 与 `is_callable` 仍然可用。
 
 C++11 中 `noexcept` 不属于函数类型，因此这些 traits 不考虑它。

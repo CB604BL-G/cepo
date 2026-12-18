@@ -90,6 +90,11 @@ All notable changes to CEPO are documented in this file. The format follows
 - `cepo::arg_list::try_at` resolves the old TODO: out-of-range indices no
   longer trigger a static assertion in detection idioms. `call_result` is now
   SFINAE-friendly for non-callable expressions instead of exposing no `type`.
+- `cepo::callable_traits` is realigned with upstream: it is SFINAE-friendly,
+  uses `cepo::type_pack` for `fixed_arg_types`, and detects a unique
+  `operator()` through `has_unique_call_operator`. `callable_traits_of` is kept
+  on top of that design. Upstream-only headers and test items (`void_t`,
+  `type_pack`, `has_unique_call_operator`, callable trait tests) are restored.
 
 ---
 
@@ -175,3 +180,8 @@ All notable changes to CEPO are documented in this file. The format follows
 - `cepo::arg_list::try_at` 完成了原有的 TODO：越界下标不再在探测惯用法中触发
   静态断言。`call_result` 对不可调用表达式改为 SFINAE 友好，而不是完全没有
   `type` 成员。
+- `cepo::callable_traits` 已与上游重新对齐：它现在是 SFINAE 友好的，使用
+  `cepo::type_pack` 保存 `fixed_arg_types`，并通过 `has_unique_call_operator`
+  检测唯一 `operator()`；`callable_traits_of` 保留在该设计之上。上游独有的
+  头文件与测试项（`void_t`、`type_pack`、`has_unique_call_operator` 及 callable
+  traits 测试）已恢复。
