@@ -27,7 +27,7 @@ Patches for C++11, and more than just patches<br>
 | [`cepo/defer.hpp`](include/cepo/defer.hpp) | `CEPO_DEFER` | Scope-exit callback; several in one scope run in reverse order |
 | [`cepo/source_location.hpp`](include/cepo/source_location.hpp) | `cepo::anywhere_source_location`, `cepo::function_source_location` | File, line and optional function name captured at the call site |
 | [`cepo/memory/make_unique.hpp`](include/cepo/memory/make_unique.hpp) | `cepo::make_unique` | `std::make_unique` for C++11, including bounded-array support |
-| [`cepo/callable/`](include/cepo/callable/) | `cepo::callable_traits`, `is_callable`, `is_nothrow_callable`, `call` | Callable introspection and invocation |
+| [`cepo/callable/`](include/cepo/callable/) | `callable_traits`, `callable_traits_of`, `arg_list`, `try_at`, `call_result`, `is_callable`, `is_nothrow_callable`, `call` | Callable introspection and invocation with three call categories |
 | [`cepo/type_traits/`](include/cepo/type_traits/) | traits | `conjunction`, `disjunction`, `negation`, `remove_cvref` and array / bool-testable traits |
 | [`cepo/comparator/`](include/cepo/comparator/) | comparators | `equal_to`, `not_equal_to`, `less`, `less_equal`, `greater`, `greater_equal` |
 | [`cepo/utility/`](include/cepo/utility/) | utilities | `nil_type`, `priority_tag`, `as_const`, `always_false` |
@@ -38,8 +38,9 @@ all three are constrained C++11 building blocks. `cepo::variant` provides
 checked payload access, single-variant `visit`, `emplace` and `swap`, but no
 comparison operators or multi-variant `visit`. `cepo::optional` provides
 checked access, `emplace`/`reset`/`swap`, comparisons and `make_optional`, but
-no monadic operations. Their exact contracts are documented in
-[`docs/result.md`](docs/result.md), [`docs/variant.md`](docs/variant.md) and
+no monadic operations. Callable introspection and invocation are documented
+in [`docs/callable.md`](docs/callable.md). Their exact contracts are documented
+in [`docs/result.md`](docs/result.md), [`docs/variant.md`](docs/variant.md) and
 [`docs/optional.md`](docs/optional.md).
 
 ### Documentation
@@ -131,7 +132,7 @@ Referenced third-party projects are recorded in
 | [`cepo/defer.hpp`](include/cepo/defer.hpp) | `CEPO_DEFER` | 作用域退出回调；同一作用域内的多个回调按逆序执行 |
 | [`cepo/source_location.hpp`](include/cepo/source_location.hpp) | `cepo::anywhere_source_location`、`cepo::function_source_location` | 在调用点捕获文件、行号，可选捕获函数名 |
 | [`cepo/memory/make_unique.hpp`](include/cepo/memory/make_unique.hpp) | `cepo::make_unique` | C++11 版的 `std::make_unique`，并支持定长数组 |
-| [`cepo/callable/`](include/cepo/callable/) | `cepo::callable_traits`、`is_callable`、`is_nothrow_callable`、`call` | 可调用对象的类型自省与调用 |
+| [`cepo/callable/`](include/cepo/callable/) | `callable_traits`、`callable_traits_of`、`arg_list`、`try_at`、`call_result`、`is_callable`、`is_nothrow_callable`、`call` | 可调用对象自省与三种调用类别的一次调用 |
 | [`cepo/type_traits/`](include/cepo/type_traits/) | 类型特征 | `conjunction`、`disjunction`、`negation`、`remove_cvref` 以及数组、布尔可测试性等特征 |
 | [`cepo/comparator/`](include/cepo/comparator/) | 比较器 | `equal_to`、`not_equal_to`、`less`、`less_equal`、`greater`、`greater_equal` |
 | [`cepo/utility/`](include/cepo/utility/) | 工具 | `nil_type`、`priority_tag`、`as_const`、`always_false` |
@@ -141,7 +142,8 @@ Referenced third-party projects are recorded in
 替代品；三者都是受约束的 C++11 构件。`cepo::variant` 提供带检查的载荷访问、
 单 variant 的 `visit`、`emplace` 与 `swap`，但没有比较运算符与多 variant 的
 `visit`。`cepo::optional` 提供带检查访问、`emplace`/`reset`/`swap`、比较与
-`make_optional`，但没有单子操作。完整契约见 [`docs/result.md`](docs/result.md)、
+`make_optional`，但没有单子操作。可调用对象自省与调用见
+[`docs/callable.md`](docs/callable.md)。完整契约见 [`docs/result.md`](docs/result.md)、
 [`docs/variant.md`](docs/variant.md) 与 [`docs/optional.md`](docs/optional.md)。
 
 ### 文档

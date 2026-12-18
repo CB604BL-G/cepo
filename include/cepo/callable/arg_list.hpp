@@ -6,6 +6,21 @@
 #include "cepo/configs/namespace_macro.hpp"
 #include <cstddef>
 
+CEPO_IMPL_NAMESPACE_START;
+
+//A boolean flag without a member type: inheriting std::integral_constant would
+//leak its own `type` into try_at and break SFINAE detection.
+template<bool Value>
+struct arg_list_try_at_flag
+{
+	static constexpr bool value = Value;
+};
+
+template<bool Value>
+constexpr bool arg_list_try_at_flag<Value>::value;
+
+CEPO_IMPL_NAMESPACE_END;
+
 CEPO_NAMESPACE_START;
 
 template<typename... Args>
@@ -36,21 +51,36 @@ private:
 	{
 		using type = typename at_impl<index, Args...>::type;
 	};
-	
+
+	//try_at keeps the probing capability that at deliberately drops: an
+	//out-of-range index has value == false and no member type, so it can be
+	//used in SFINAE detection without triggering a static assertion.
+	template<std::size_t index, bool Valid = (index < sizeof...(Args))>
+	struct try_at_impl : impl::arg_list_try_at_flag<false>
+	{};
+
+	template<std::size_t index>
+	struct try_at_impl<index, true> : impl::arg_list_try_at_flag<true>
+	{
+		using type = typename at_impl<index, Args...>::type;
+	};
+
 public:
 	static constexpr std::size_t size = sizeof...(Args);
 
 	template<std::size_t index>
 	struct at
 	{
-		//The at interface drops probing capability.
-		//TODO: Add a try_at interface that supports probing capability.
 		static_assert(
 			index < sizeof...(Args),
 			"cepo::arg_list::at: out of range");
 
 		using type = typename at_helper<index>::type;
 	};
+
+	template<std::size_t index>
+	struct try_at : try_at_impl<index>
+	{};
 };
 
 #if not defined(__cpp_inline_variables)
