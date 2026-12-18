@@ -58,10 +58,9 @@ CEPO_NAMESPACE_START;
 //unspecified.
 
 //Because the branch -> result transfer is always a move, a T or E
-//whose move constructor may throw can never produce an ok or
-//error result at all: the transfer fails at that step and the
-//result is exceptional. Only types that do not throw on move can
-//carry a value state.
+//whose move constructor may throw can fail to produce an ok or
+//error result: if the transfer throws, the result is exceptional.
+//Only types that do not throw on move can guarantee a value state.
 
 //The class also owns the propagation chain. ok and ignore_ok
 //return a proxy that reports whether an error is present, and

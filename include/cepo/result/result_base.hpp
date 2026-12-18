@@ -44,7 +44,10 @@ private:
 		else if (state == state_type::error)
 			area.error.~E();
 		else if (state == state_type::exceptional)
-			area.exception_ptr.~decltype(area.exception_ptr)();
+		{
+			using exception_ptr_type = std::exception_ptr;
+			area.exception_ptr.~exception_ptr_type();
+		}
 		//Keep current state
 	}
 
@@ -311,7 +314,10 @@ private:
 		if (state == state_type::error)
 			area.error.~E();
 		else if (state == state_type::exceptional)
-			area.exception_ptr.~decltype(area.exception_ptr)();
+		{
+			using exception_ptr_type = std::exception_ptr;
+			area.exception_ptr.~exception_ptr_type();
+		}
 		//Keep current state
 	}
 

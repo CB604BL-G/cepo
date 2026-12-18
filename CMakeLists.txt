@@ -7,8 +7,10 @@ project(
 
 add_library(
 	cepo_library
+	"src/optional/bad_optional_access.cpp"
 	"src/result/bad_result_unwrap.cpp"
 	"src/result/when_exceptional.cpp"
+	"src/variant/bad_variant_access.cpp"
 )
 
 set_target_properties(

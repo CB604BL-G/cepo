@@ -12,9 +12,9 @@
 
 //Not considering noexcept compatibility for C++17 for now.
 
-//For types with top-level cv-qualifiers or top-level reference
-//qualifiers, you need to manually remove them before using the
-//type as a template argument.
+//callable_traits matches the type you pass exactly. For an expression type
+//with top-level cv or reference qualifiers, pass the stripped type yourself,
+//or use the callable_traits_of convenience alias at the end of this header.
 CEPO_IMPL_NAMESPACE_START;
 
 template<typename... Ts>
@@ -655,6 +655,13 @@ template<typename F>
 struct callable_traits
 	: impl::callable_traits<F>
 {};
+
+//Convenience for callables passed as expressions: removes top-level cv and
+//reference qualifiers before selecting a specialization. Qualifiers that are
+//part of a function type (for example `int(int) const &`) are preserved.
+template<typename F>
+using callable_traits_of = callable_traits<
+	typename std::remove_cv<typename std::remove_reference<F>::type>::type>;
 
 CEPO_NAMESPACE_END;
 
