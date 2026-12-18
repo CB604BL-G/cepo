@@ -41,6 +41,10 @@ All notable changes to CEPO are documented in this file. The format follows
   `is_callable` and `is_nothrow_callable`, plus compile-error items for invalid
   `at`, `arg_type_at`, `callable_traits` and `call` uses.
 - A component guide for `cepo/callable` (`docs/callable.md`).
+- Runtime item `memory/make_unique` and compile-error items for invalid object
+  construction, bounded-array arguments and non-default-constructible array
+  elements.
+- A component guide for `cepo::make_unique` (`docs/make_unique.md`).
 
 ### Changed
 
@@ -59,7 +63,10 @@ All notable changes to CEPO are documented in this file. The format follows
 - The root `README.md` now lists `cepo::optional` among the public components
   and links to its guide; the `cepo/callable` entry now lists its full public
   surface and links to `docs/callable.md`.
-- `docs/README.md` now lists four component guides, including `callable.md`.
+- `docs/README.md` now lists five component guides, including `callable.md`
+  and `make_unique.md`.
+- The root `README.md` now links to `docs/make_unique.md` and mentions
+  multi-dimensional array support.
 
 ### Fixed
 
@@ -128,6 +135,9 @@ All notable changes to CEPO are documented in this file. The format follows
   `is_callable` 与 `is_nothrow_callable`，以及针对非法 `at`、`arg_type_at`、
   `callable_traits` 与 `call` 用法的编译失败测试项。
 - `cepo/callable` 组件指南（`docs/callable.md`）。
+- 运行时测试项 `memory/make_unique`，以及针对非法对象构造、定长数组实参与非
+  默认构造数组元素的编译失败测试项。
+- `cepo::make_unique` 组件指南（`docs/make_unique.md`）。
 
 ### 变更
 
@@ -142,7 +152,9 @@ All notable changes to CEPO are documented in this file. The format follows
   过滤拒绝，导致草稿检查无法编译。
 - 根 `README.md` 将 `cepo::optional` 列入公开组件并链接到其指南；`cepo/callable`
   条目现在列出完整公开接口并链接到 `docs/callable.md`。
-- `docs/README.md` 现在列出四份组件指南，包括 `callable.md`。
+- `docs/README.md` 现在列出五份组件指南，包括 `callable.md` 与
+  `make_unique.md`。
+- 根 `README.md` 现在链接到 `docs/make_unique.md`，并提到多维数组支持。
 
 ### 修复
 
