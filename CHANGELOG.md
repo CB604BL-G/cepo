@@ -45,6 +45,13 @@ All notable changes to CEPO are documented in this file. The format follows
   construction, bounded-array arguments and non-default-constructible array
   elements.
 - A component guide for `cepo::make_unique` (`docs/make_unique.md`).
+- `cepo::index_sequence` family: `integer_sequence`, `index_sequence`,
+  `make_index_sequence`, `make_integer_sequence` and `index_sequence_for` for
+  C++11.
+- Runtime item `utility/index_sequence` and compile-error item
+  `utility/bad_integer_sequence`.
+- A component guide for `cepo/utility` (`docs/utility.md`), covering all
+  utility headers including upstream `void_t` and `type_pack`.
 
 ### Changed
 
@@ -65,8 +72,9 @@ All notable changes to CEPO are documented in this file. The format follows
   surface and links to `docs/callable.md`.
 - `docs/README.md` now lists five component guides, including `callable.md`
   and `make_unique.md`.
-- The root `README.md` now links to `docs/make_unique.md` and mentions
-  multi-dimensional array support.
+- The root `README.md` now links to `docs/make_unique.md` and
+  `docs/utility.md`, and lists `cepo/utility/index_sequence.hpp`.
+- `docs/README.md` now lists six component guides, including `utility.md`.
 
 ### Fixed
 
@@ -143,6 +151,13 @@ All notable changes to CEPO are documented in this file. The format follows
 - 运行时测试项 `memory/make_unique`，以及针对非法对象构造、定长数组实参与非
   默认构造数组元素的编译失败测试项。
 - `cepo::make_unique` 组件指南（`docs/make_unique.md`）。
+- `cepo::index_sequence` 系列：`integer_sequence`、`index_sequence`、
+  `make_index_sequence`、`make_integer_sequence` 与 `index_sequence_for`，用于
+  C++11。
+- 运行时测试项 `utility/index_sequence` 与编译失败项
+  `utility/bad_integer_sequence`。
+- `cepo/utility` 组件指南（`docs/utility.md`），覆盖所有工具头文件，包括上游的
+  `void_t` 与 `type_pack`。
 
 ### 变更
 
@@ -159,7 +174,9 @@ All notable changes to CEPO are documented in this file. The format follows
   条目现在列出完整公开接口并链接到 `docs/callable.md`。
 - `docs/README.md` 现在列出五份组件指南，包括 `callable.md` 与
   `make_unique.md`。
-- 根 `README.md` 现在链接到 `docs/make_unique.md`，并提到多维数组支持。
+- 根 `README.md` 现在链接到 `docs/make_unique.md` 与 `docs/utility.md`，并列出
+  `cepo/utility/index_sequence.hpp`。
+- `docs/README.md` 现在列出六份组件指南，包括 `utility.md`。
 
 ### 修复
 

@@ -22,6 +22,7 @@ CEPO 的指南与参考
 | [`optional.md`](optional.md) | `cepo::optional`: constraints, construction and assignment, observers, `emplace`/`reset`, `swap`, comparisons, `make_optional`, limitations |
 | [`callable.md`](callable.md) | `cepo/callable`: `call`, call categories, `callable_traits`, `callable_traits_of`, `arg_list`/`try_at`, `call_result`, `is_callable`, `is_nothrow_callable`, limitations |
 | [`make_unique.md`](make_unique.md) | `cepo::make_unique`: object form, unbounded and bounded arrays, multi-dimensional arrays, constraints, limitations |
+| [`utility.md`](utility.md) | `cepo/utility`: `nil_type`, `priority_tag`, `as_const`, `always_false`, `void_t`, `type_pack`, `index_sequence` |
 | [`../README.md`](../README.md) | Project overview, components, installation, CMake usage |
 | [`../CONTRIBUTING.md`](../CONTRIBUTING.md) | Build, test and style rules for contributors |
 | [`../CHANGELOG.md`](../CHANGELOG.md) | Change history |
@@ -30,7 +31,7 @@ CEPO 的指南与参考
 | [`../install/README.md`](../install/README.md) | Installation scripts and `CEPO_CMAKE` |
 
 The public headers are the API reference. Every public header starts with a
-comment block describing its contract; the five guides above cover the
+comment block describing its contract; the six guides above cover the
 components with the largest public surface. Implementation headers under
 `cepo/result/`, `cepo/variant/` and `cepo/optional/` are not part of the public
 interface - include `cepo/result.hpp`, `cepo/variant.hpp` and
@@ -49,6 +50,7 @@ implementation details; use the other callable headers listed in
 | [`optional.md`](optional.md) | `cepo::optional`：约束、构造与赋值、观察器、`emplace`/`reset`、`swap`、比较、`make_optional`、限制 |
 | [`callable.md`](callable.md) | `cepo/callable`：`call`、调用类别、`callable_traits`、`callable_traits_of`、`arg_list`/`try_at`、`call_result`、`is_callable`、`is_nothrow_callable`、限制 |
 | [`make_unique.md`](make_unique.md) | `cepo::make_unique`：对象形式、无界/定长数组、多维数组、约束与限制 |
+| [`utility.md`](utility.md) | `cepo/utility`：`nil_type`、`priority_tag`、`as_const`、`always_false`、`void_t`、`type_pack`、`index_sequence` |
 | [`../README.md`](../README.md) | 项目概览、组件、安装、CMake 用法 |
 | [`../CONTRIBUTING.md`](../CONTRIBUTING.md) | 构建、测试与代码风格规范 |
 | [`../CHANGELOG.md`](../CHANGELOG.md) | 变更记录 |
@@ -57,7 +59,7 @@ implementation details; use the other callable headers listed in
 | [`../install/README.md`](../install/README.md) | 安装脚本与 `CEPO_CMAKE` |
 
 公开头文件本身就是 API 参考：每个公开头文件开头都有一段说明其契约的注释。上面的
-五份指南覆盖公开接口最大的五个组件。`cepo/result/`、`cepo/variant/` 与
+六份指南覆盖公开接口最大的六个组件。`cepo/result/`、`cepo/variant/` 与
 `cepo/optional/` 下的实现头文件不属于公开接口，请直接包含 `cepo/result.hpp`、
 `cepo/variant.hpp` 与 `cepo/optional.hpp`。在 `cepo/callable/` 中，`call_category_macros.hpp`、`t_tags.hpp`、
 `has_unique_call_operator.hpp` 与 `has_unoverloaded_operator.hpp` 属于实现细节；

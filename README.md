@@ -30,7 +30,7 @@ Patches for C++11, and more than just patches<br>
 | [`cepo/callable/`](include/cepo/callable/) | `callable_traits`, `callable_traits_of`, `arg_list`, `try_at`, `call_result`, `is_callable`, `is_nothrow_callable`, `call` | Callable introspection and invocation with three call categories |
 | [`cepo/type_traits/`](include/cepo/type_traits/) | traits | `conjunction`, `disjunction`, `negation`, `remove_cvref` and array / bool-testable traits |
 | [`cepo/comparator/`](include/cepo/comparator/) | comparators | `equal_to`, `not_equal_to`, `less`, `less_equal`, `greater`, `greater_equal` |
-| [`cepo/utility/`](include/cepo/utility/) | utilities | `nil_type`, `priority_tag`, `as_const`, `always_false`, `void_t`, `type_pack` |
+| [`cepo/utility/`](include/cepo/utility/) | utilities | `nil_type`, `priority_tag`, `as_const`, `always_false`, `void_t`, `type_pack`, `index_sequence` |
 
 `cepo::result` is not a drop-in `std::expected`, `cepo::variant` is not a
 drop-in `std::variant`, and `cepo::optional` is not a drop-in `std::optional`;
@@ -40,7 +40,8 @@ comparison operators or multi-variant `visit`. `cepo::optional` provides
 checked access, `emplace`/`reset`/`swap`, comparisons and `make_optional`, but
 no monadic operations. Callable introspection and invocation are documented
 in [`docs/callable.md`](docs/callable.md). `make_unique` and its array forms are
-described in [`docs/make_unique.md`](docs/make_unique.md). Their exact contracts
+described in [`docs/make_unique.md`](docs/make_unique.md), and the shared
+building blocks in [`docs/utility.md`](docs/utility.md). Their exact contracts
 are documented in [`docs/result.md`](docs/result.md),
 [`docs/variant.md`](docs/variant.md) and [`docs/optional.md`](docs/optional.md).
 
@@ -136,7 +137,7 @@ Referenced third-party projects are recorded in
 | [`cepo/callable/`](include/cepo/callable/) | `callable_traits`、`callable_traits_of`、`arg_list`、`try_at`、`call_result`、`is_callable`、`is_nothrow_callable`、`call` | 可调用对象自省与三种调用类别的一次调用 |
 | [`cepo/type_traits/`](include/cepo/type_traits/) | 类型特征 | `conjunction`、`disjunction`、`negation`、`remove_cvref` 以及数组、布尔可测试性等特征 |
 | [`cepo/comparator/`](include/cepo/comparator/) | 比较器 | `equal_to`、`not_equal_to`、`less`、`less_equal`、`greater`、`greater_equal` |
-| [`cepo/utility/`](include/cepo/utility/) | 工具 | `nil_type`、`priority_tag`、`as_const`、`always_false`、`void_t`、`type_pack` |
+| [`cepo/utility/`](include/cepo/utility/) | 工具 | `nil_type`、`priority_tag`、`as_const`、`always_false`、`void_t`、`type_pack`、`index_sequence` |
 
 `cepo::result` 不是 `std::expected` 的完全替代品，`cepo::variant` 也不是
 `std::variant` 的完全替代品，`cepo::optional` 同样不是 `std::optional` 的完全
@@ -145,7 +146,8 @@ Referenced third-party projects are recorded in
 `visit`。`cepo::optional` 提供带检查访问、`emplace`/`reset`/`swap`、比较与
 `make_optional`，但没有单子操作。可调用对象自省与调用见
 [`docs/callable.md`](docs/callable.md)。`make_unique` 及其数组形式见
-[`docs/make_unique.md`](docs/make_unique.md)。完整契约见 [`docs/result.md`](docs/result.md)、
+[`docs/make_unique.md`](docs/make_unique.md)，共用构件见
+[`docs/utility.md`](docs/utility.md)。完整契约见 [`docs/result.md`](docs/result.md)、
 [`docs/variant.md`](docs/variant.md) 与 [`docs/optional.md`](docs/optional.md)。
 
 ### 文档
