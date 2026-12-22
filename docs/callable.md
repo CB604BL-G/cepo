@@ -19,9 +19,9 @@ C++11 的可调用对象自省与调用
 
 The `cepo/callable/` headers provide two groups of tools:
 
-- **Introspection**: `callable_traits`, `callable_traits_of`, `arg_list`,
-  `arg_type_at`, `call_result`, `is_callable` and `is_nothrow_callable`.
-  `callable_traits` stores its fixed parameter pack as `cepo::type_pack` from
+- **Introspection**: `callable_traits`, `callable_traits_of`, `arg_type_at`,
+  `call_result`, `is_callable` and `is_nothrow_callable`. `callable_traits`
+  stores its fixed parameter pack as `cepo::type_pack` from
   `cepo/utility/type_pack.hpp`.
 - **Invocation**: `cepo::call`, which dispatches through three call categories.
 
@@ -35,10 +35,10 @@ for function objects, function pointers and pointer-to-member functions; it does
 not implement the full INVOKE rules (for example `reference_wrapper`
 unwrapping or data-member access).
 
-`call_category_macros.hpp`, `t_tags.hpp`, `has_unique_call_operator.hpp` and
-`has_unoverloaded_operator.hpp` are implementation headers. Include the public
-headers above instead. `cepo/utility/void_t.hpp` and
-`cepo/utility/type_pack.hpp` are the corresponding public utility headers.
+`call_category_macros.hpp`, `t_tags.hpp` and `has_unique_call_operator.hpp`
+are implementation headers. Include the public headers above instead.
+`cepo/utility/void_t.hpp` and `cepo/utility/type_pack.hpp` are the
+corresponding public utility headers.
 
 ### Quick example
 
@@ -135,19 +135,12 @@ work with such objects.
 `noexcept` is not part of a function type in C++11, so the traits do not
 consider it.
 
-### `arg_list`
+### `arg_type_at`
 
-`arg_list<Args...>` stores a type list.
-
-- `size` is the number of types.
-- `at<I>::type` is the `I`-th type. An out-of-range `I` is a hard compile-time
-  error.
-- `try_at<I>` is SFINAE-friendly: its `value` is `false` for an out-of-range
-  index and it has no member `type` in that case. Valid indices expose both
-  `value == true` and `type`.
-
-`arg_type_at<F, I>` is shorthand for
-`callable_traits<F>::arg_type_at<I>`.
+`arg_type_at<F, I>` is shorthand for `callable_traits<F>::arg_type_at<I>`,
+which uses `fixed_arg_types::at<I>` from `cepo::type_pack`. An out-of-range
+`I` is a substitution failure, so detection works through `void_t`-style
+probes.
 
 ### `call_result`
 
@@ -192,10 +185,9 @@ when `__cpp_noexcept_function_type` is defined.
 
 `cepo/callable/` 下的头文件提供两类工具：
 
-- **类型自省**：`callable_traits`、`callable_traits_of`、`arg_list`、
-  `arg_type_at`、`call_result`、`is_callable` 与 `is_nothrow_callable`。
-  `callable_traits` 将固定形参包保存为 `cepo/utility/type_pack.hpp` 中的
-  `cepo::type_pack`。
+- **类型自省**：`callable_traits`、`callable_traits_of`、`arg_type_at`、
+  `call_result`、`is_callable` 与 `is_nothrow_callable`。`callable_traits`
+  将固定形参包保存为 `cepo/utility/type_pack.hpp` 中的 `cepo::type_pack`。
 - **调用**：`cepo::call`，通过三种调用类别分派。
 
 这些头文件在 CEPO 内部被广泛使用：`variant::visit` 通过 `cepo::call` 调用访问者，
@@ -206,9 +198,9 @@ when `__cpp_noexcept_function_type` is defined.
 指针的一次调用，不实现完整的 INVOKE 规则（例如 `reference_wrapper` 解包或数据
 成员访问）。
 
-`call_category_macros.hpp`、`t_tags.hpp`、`has_unique_call_operator.hpp` 与
-`has_unoverloaded_operator.hpp` 是实现头文件，请包含上述公开头文件而不是它们。
-`cepo/utility/void_t.hpp` 与 `cepo/utility/type_pack.hpp` 是对应的公开工具头文件。
+`call_category_macros.hpp`、`t_tags.hpp` 与 `has_unique_call_operator.hpp` 是
+实现头文件，请包含上述公开头文件而不是它们。`cepo/utility/void_t.hpp` 与
+`cepo/utility/type_pack.hpp` 是对应的公开工具头文件。
 
 ### 快速示例
 
@@ -296,16 +288,11 @@ int main()
 
 C++11 中 `noexcept` 不属于函数类型，因此这些 traits 不考虑它。
 
-### `arg_list`
+### `arg_type_at`
 
-`arg_list<Args...>` 保存类型列表。
-
-- `size` 是类型个数。
-- `at<I>::type` 是第 `I` 个类型。越界的 `I` 是硬性编译错误。
-- `try_at<I>` 支持 SFINAE 探测：越界时 `value` 为 `false` 且没有成员 `type`；
-  有效时同时提供 `value == true` 与 `type`。
-
-`arg_type_at<F, I>` 是 `callable_traits<F>::arg_type_at<I>` 的简写。
+`arg_type_at<F, I>` 是 `callable_traits<F>::arg_type_at<I>` 的简写，而后者使用
+`cepo::type_pack` 的 `fixed_arg_types::at<I>`。越界的 `I` 是替换失败，可通过
+`void_t` 风格探测。
 
 ### `call_result`
 

@@ -34,12 +34,12 @@ All notable changes to CEPO are documented in this file. The format follows
   `constraints`, plus compile-error items for invalid types, construction,
   assignment, `emplace`, `value_or`, comparison, `swap` and `make_optional`.
 - A component guide for `cepo::optional` (`docs/optional.md`).
-- Callable introspection improvements: `callable_traits_of`, SFINAE-friendly
-  `arg_list::try_at`, and a `call_result` interface that reports `value` and
-  uses a void sentinel for non-callable expressions.
-- Runtime test items `callable/call`, `traits`, `arg_list`, `call_result`,
-  `is_callable` and `is_nothrow_callable`, plus compile-error items for invalid
-  `at`, `arg_type_at`, `callable_traits` and `call` uses.
+- Callable introspection improvements: `callable_traits_of`, and a
+  `call_result` interface that reports `value` and uses a void sentinel for
+  non-callable expressions.
+- Runtime test items `callable/call`, `traits`, `call_result`, `is_callable`
+  and `is_nothrow_callable`, plus compile-error items for invalid
+  `arg_type_at`, `callable_traits` and `call` uses.
 - A component guide for `cepo/callable` (`docs/callable.md`).
 - Runtime item `memory/make_unique` and compile-error items for invalid object
   construction, bounded-array arguments and non-default-constructible array
@@ -95,9 +95,8 @@ All notable changes to CEPO are documented in this file. The format follows
   cross-state move cannot destroy the engaged source; the destructor is
   unconditionally `noexcept` and comparisons use CEPO comparators with
   conditional `noexcept`.
-- `cepo::arg_list::try_at` resolves the old TODO: out-of-range indices no
-  longer trigger a static assertion in detection idioms. `call_result` is now
-  SFINAE-friendly for non-callable expressions instead of exposing no `type`.
+- `call_result` is now SFINAE-friendly for non-callable expressions instead of
+  exposing no `type`.
 - `cepo::callable_traits` is realigned with upstream: it is SFINAE-friendly,
   uses `cepo::type_pack` for `fixed_arg_types`, and detects a unique
   `operator()` through `has_unique_call_operator`. `callable_traits_of` is kept
@@ -141,12 +140,11 @@ All notable changes to CEPO are documented in this file. The format follows
   非法类型、构造、赋值、`emplace`、`value_or`、比较、`swap` 与
   `make_optional` 的编译失败测试项。
 - `cepo::optional` 组件指南（`docs/optional.md`）。
-- 可调用对象自省增强：`callable_traits_of`、支持 SFINAE 探测的
-  `arg_list::try_at`，以及为不可调用表达式提供 `value` 与 void 哨兵类型的
-  `call_result` 接口。
-- 运行时测试项 `callable/call`、`traits`、`arg_list`、`call_result`、
-  `is_callable` 与 `is_nothrow_callable`，以及针对非法 `at`、`arg_type_at`、
-  `callable_traits` 与 `call` 用法的编译失败测试项。
+- 可调用对象自省增强：`callable_traits_of`，以及为不可调用表达式提供 `value`
+  与 void 哨兵类型的 `call_result` 接口。
+- 运行时测试项 `callable/call`、`traits`、`call_result`、`is_callable` 与
+  `is_nothrow_callable`，以及针对非法 `arg_type_at`、`callable_traits` 与
+  `call` 用法的编译失败测试项。
 - `cepo/callable` 组件指南（`docs/callable.md`）。
 - 运行时测试项 `memory/make_unique`，以及针对非法对象构造、定长数组实参与非
   默认构造数组元素的编译失败测试项。
@@ -194,9 +192,8 @@ All notable changes to CEPO are documented in this file. The format follows
 - `cepo::optional::swap` 改为由 emplace 驱动并加入自交换保护，跨状态移动抛出
   时不会销毁仍参与的源；析构无条件为 `noexcept`，比较使用 CEPO 比较器并按条件
   声明 `noexcept`。
-- `cepo::arg_list::try_at` 完成了原有的 TODO：越界下标不再在探测惯用法中触发
-  静态断言。`call_result` 对不可调用表达式改为 SFINAE 友好，而不是完全没有
-  `type` 成员。
+- `call_result` 对不可调用表达式改为 SFINAE 友好，而不是完全没有 `type`
+  成员。
 - `cepo::callable_traits` 已与上游重新对齐：它现在是 SFINAE 友好的，使用
   `cepo::type_pack` 保存 `fixed_arg_types`，并通过 `has_unique_call_operator`
   检测唯一 `operator()`；`callable_traits_of` 保留在该设计之上。上游独有的

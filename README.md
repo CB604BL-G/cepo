@@ -27,7 +27,7 @@ Patches for C++11, and more than just patches<br>
 | [`cepo/defer.hpp`](include/cepo/defer.hpp) | `CEPO_DEFER` | Scope-exit callback; several in one scope run in reverse order |
 | [`cepo/source_location.hpp`](include/cepo/source_location.hpp) | `cepo::anywhere_source_location`, `cepo::function_source_location` | File, line and optional function name captured at the call site |
 | [`cepo/memory/make_unique.hpp`](include/cepo/memory/make_unique.hpp) | `cepo::make_unique` | `std::make_unique` for C++11, including bounded and multi-dimensional arrays |
-| [`cepo/callable/`](include/cepo/callable/) | `callable_traits`, `callable_traits_of`, `arg_list`, `try_at`, `call_result`, `is_callable`, `is_nothrow_callable`, `call` | Callable introspection and invocation with three call categories |
+| [`cepo/callable/`](include/cepo/callable/) | `callable_traits`, `callable_traits_of`, `call_result`, `is_callable`, `is_nothrow_callable`, `call` | Callable introspection and invocation with three call categories |
 | [`cepo/type_traits/`](include/cepo/type_traits/) | traits | `conjunction`, `disjunction`, `negation`, `remove_cvref` and array / bool-testable traits |
 | [`cepo/comparator/`](include/cepo/comparator/) | comparators | `equal_to`, `not_equal_to`, `less`, `less_equal`, `greater`, `greater_equal` |
 | [`cepo/utility/`](include/cepo/utility/) | utilities | `nil_type`, `priority_tag`, `as_const`, `always_false`, `void_t`, `type_pack`, `index_sequence` |
@@ -134,7 +134,7 @@ Referenced third-party projects are recorded in
 | [`cepo/defer.hpp`](include/cepo/defer.hpp) | `CEPO_DEFER` | 作用域退出回调；同一作用域内的多个回调按逆序执行 |
 | [`cepo/source_location.hpp`](include/cepo/source_location.hpp) | `cepo::anywhere_source_location`、`cepo::function_source_location` | 在调用点捕获文件、行号，可选捕获函数名 |
 | [`cepo/memory/make_unique.hpp`](include/cepo/memory/make_unique.hpp) | `cepo::make_unique` | C++11 版的 `std::make_unique`，支持定长与多维数组 |
-| [`cepo/callable/`](include/cepo/callable/) | `callable_traits`、`callable_traits_of`、`arg_list`、`try_at`、`call_result`、`is_callable`、`is_nothrow_callable`、`call` | 可调用对象自省与三种调用类别的一次调用 |
+| [`cepo/callable/`](include/cepo/callable/) | `callable_traits`、`callable_traits_of`、`call_result`、`is_callable`、`is_nothrow_callable`、`call` | 可调用对象自省与三种调用类别的一次调用 |
 | [`cepo/type_traits/`](include/cepo/type_traits/) | 类型特征 | `conjunction`、`disjunction`、`negation`、`remove_cvref` 以及数组、布尔可测试性等特征 |
 | [`cepo/comparator/`](include/cepo/comparator/) | 比较器 | `equal_to`、`not_equal_to`、`less`、`less_equal`、`greater`、`greater_equal` |
 | [`cepo/utility/`](include/cepo/utility/) | 工具 | `nil_type`、`priority_tag`、`as_const`、`always_false`、`void_t`、`type_pack`、`index_sequence` |
