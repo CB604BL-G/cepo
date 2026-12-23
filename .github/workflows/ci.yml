@@ -1,0 +1,48 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - compiler: gcc
+            cc: gcc
+            cxx: g++
+          - compiler: clang
+            cc: clang
+            cxx: clang++
+
+    env:
+      CC: ${{ matrix.cc }}
+      CXX: ${{ matrix.cxx }}
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Install Lua and Clang
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lua5.4
+          if [ "$CC" = "clang" ]; then
+            sudo apt-get install -y clang
+          fi
+
+      - name: Run test suite
+        run: lua5.4 script/test.lua
+
+      - name: Check public headers compile standalone
+        run: |
+          set -eu
+          for header in $(find include/cepo -name '*.hpp' | sort); do
+            relative=${header#include/}
+            printf '#include "%s"\nint main() { return 0; }\n' "$relative" > /tmp/cepo_header.cpp
+            "$CXX" -std=c++11 -I include -fsyntax-only /tmp/cepo_header.cpp
+          done

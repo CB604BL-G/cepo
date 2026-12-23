@@ -8,6 +8,13 @@
 #include <cstddef>
 #include <type_traits>
 
+CEPO_NAMESPACE_START;
+
+template<typename... Ts>
+class variant;
+
+CEPO_NAMESPACE_END;
+
 CEPO_IMPL_NAMESPACE_START;
 
 template<typename ToFind, bool found, std::size_t index, typename... Ts>
@@ -49,6 +56,29 @@ struct variant_find_index
 		ToFind,
 		std::is_same<ToFind, LeastOne>::value,
 		0, ATs...>
+{};
+
+template<typename ToFind, typename Variant>
+struct variant_find_index_in;
+
+template<typename ToFind, typename... Ts>
+struct variant_find_index_in<ToFind, variant<Ts...>>
+	: variant_find_index<ToFind, Ts...>
+{};
+
+template<typename ToFind, typename... Ts>
+struct variant_find_index_in<ToFind, const variant<Ts...>>
+	: variant_find_index<ToFind, Ts...>
+{};
+
+template<typename ToFind, typename... Ts>
+struct variant_find_index_in<ToFind, volatile variant<Ts...>>
+	: variant_find_index<ToFind, Ts...>
+{};
+
+template<typename ToFind, typename... Ts>
+struct variant_find_index_in<ToFind, const volatile variant<Ts...>>
+	: variant_find_index<ToFind, Ts...>
 {};
 
 CEPO_IMPL_NAMESPACE_END;

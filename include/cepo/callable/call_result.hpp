@@ -6,6 +6,7 @@
 #include "cepo/callable/call_category_macros.hpp"
 #include "cepo/callable/is_callable.hpp"
 #include "cepo/configs/namespace_macro.hpp"
+#include "cepo/type_traits/bool_constant.hpp"
 #include "cepo/utility/priority_tag.hpp"
 
 #define BASIC_CALL(F, Args) \
@@ -19,12 +20,17 @@
 
 CEPO_IMPL_NAMESPACE_START;
 
-//to avoid hard errors
-template<bool callable, typename F, typename... Args>
-struct call_result {};
+//A non-callable expression reports value == false and a void sentinel type.
+//The sentinel keeps call_result usable in detection idioms; use value (or
+//cepo::is_callable) to tell it apart from a genuine void-returning call.
+template<bool Callable, typename F, typename... Args>
+struct call_result : bool_constant<Callable>
+{
+	using type = void;
+};
 
 template<typename F, typename... Args>
-struct call_result<true, F, Args...>
+struct call_result<true, F, Args...> : bool_constant<true>
 {
 private:
 	template<typename F_T, typename... Args_T>

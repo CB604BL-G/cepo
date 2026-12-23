@@ -12,6 +12,10 @@ struct is_class_type{};
 struct is_not_with_a_unique_call_operator{};
 struct is_with_a_unique_call_operator{};
 
+//Backward-compatible names used by the earlier local traits implementation.
+using is_not_with_a_unique_operator = is_not_with_a_unique_call_operator;
+using is_with_a_unique_operator = is_with_a_unique_call_operator;
+
 CEPO_IMPL_NAMESPACE_END;
 
 #endif //CEPO_CALLABLE_T_TAGS_HPP
